@@ -41,7 +41,7 @@ src/candidate_mask.py      SeenIndex (seen_before / exclusion masks / update) + 
 src/dataset.py             on-disk schema, writers and loaders (TrainingExamples, EvalQueries)
 scripts/prepare_data.py    generates outputs/processed/ and manifest.json
 scripts/verify_outputs.py  re-derives everything from the raw zip without importing src/
-tests/                     23 synthetic edge-case tests
+tests/                     22 synthetic edge-case tests
 examples/inspect_sample.py
 data/raw/ml-1m.zip         source archive (download; not committed)
 outputs/processed/         generated data (NPZ gitignored; catalog.csv and manifest.json committed)
@@ -136,9 +136,9 @@ exactly "rated before the hour". No dense per-example masks are stored.
 
 ### `manifest.json`
 
-Configuration (including `group_seconds`), protocol note, source checksums, raw percentile
-cutoffs **and** hour-aligned boundaries (Unix and UTC), every computed count, and the size and
-SHA-256 of each output file.
+Configuration, protocol (hourly grouping, `hour_seconds` = 3600, prediction at `hour_start`),
+source checksums, raw percentile cutoffs **and** hour-aligned boundaries (Unix and UTC), every
+computed count, and the size and SHA-256 of each output file.
 
 ## Candidate exclusion
 

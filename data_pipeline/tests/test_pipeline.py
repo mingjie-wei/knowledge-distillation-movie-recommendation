@@ -25,11 +25,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from conftest import H, at, frame
+from conftest import at, frame
 from src import dataset as ds
 from src.candidate_mask import SeenIndex, exclusion_mask
-from src.preprocessing import (Config, assign_split, bucket_end_exclusive, build_catalog,
-                               chronological_cutoffs, group_start, nearest_rank, split_boundaries)
+from src.preprocessing import (Config, assign_split, build_catalog, chronological_cutoffs,
+                               hour_end_exclusive, nearest_rank, split_boundaries, to_hour_start)
 
 ROWS = [
     (1, 10, 5, at(10, 5)), (1, 30, 2, at(10, 1800)), (1, 20, 4, at(10, 3599)),
@@ -65,10 +65,9 @@ def targets(d, i):
 
 # ---- grouping and split ------------------------------------------------------------------------
 def test_group_start_is_fixed_utc_hour():
-    assert group_start([at(10, 0), at(10, 3599), at(11, 0)]).tolist() == [at(10), at(10), at(11)]
-    assert bucket_end_exclusive(at(10, 0)) == at(11)           # cut exactly on an hour start
-    assert bucket_end_exclusive(at(10, 3599)) == at(11)
-    assert bucket_end_exclusive(at(10, 59), group_seconds=1) == at(10, 60)   # legacy: t <= cut
+    assert to_hour_start([at(10, 0), at(10, 3599), at(11, 0)]).tolist() == [at(10), at(10), at(11)]
+    assert hour_end_exclusive(at(10, 0)) == at(11)             # cut exactly on an hour start
+    assert hour_end_exclusive(at(10, 3599)) == at(11)
 
 
 def test_nearest_rank_is_exact():
@@ -193,12 +192,6 @@ def test_variants_aligned_and_truncation(res):
     i = train_rows(res)[(1, at(12))]
     assert tr["history_length_full"][i] == 4                      # items, not hours
     assert tr["input_length_L2"][i] == 2 and tr["input_length_L3"][i] == 3
-
-
-def test_legacy_second_level_mode_splits_the_hour(build):
-    r = build(ROWS, *RAW_CUTS, group_seconds=1)
-    keys = {(int(u), int(t)) for u, t in zip(r["train"]["user_id"], r["train"]["target_timestamp"])}
-    assert (1, at(11, 0)) in keys and (1, at(11, 2700)) in keys  # separate exact-second targets
 
 
 # ---- candidate exclusion -------------------------------------------------------------------------

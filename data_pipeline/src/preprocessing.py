@@ -5,8 +5,7 @@ Protocol (see README.md for the full specification):
 * Positive preference: rating >= 4. All ratings 1-5 are kept for candidate exclusion.
 * Groups: fixed UTC calendar hours. ``hour_start = (timestamp // 3600) * 3600``; ratings are
   grouped by (user_id, hour_start). 10:00:00 and 10:59:59 are one group; 11:00:00 starts a new one.
-  ``Config.group_seconds`` sets the width (3600). Setting it to 1 reproduces the earlier
-  exact-second protocol and is used only for before/after comparisons.
+  Raw rating timestamps (Unix seconds) are kept for lookups and auditing.
 * Split: raw global cutoffs are the nearest-rank 80th / 90th percentiles of ALL rating records
   (before positive filtering). Each is moved to the end of its UTC hour:
   ``train_end_exclusive = (raw_train_cut // 3600 + 1) * 3600`` (same for validation).
@@ -60,7 +59,6 @@ class Config:
     min_train_positives: int = 5        # evaluation eligibility only (ratings, not hours)
     sequence_lengths: tuple[int, ...] = (50, 100)   # measured in positive ITEMS
     canonical_sequence_length: int = 50
-    group_seconds: int = HOUR           # fixed UTC calendar buckets; 1 = legacy exact-second groups
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -175,14 +173,14 @@ def chronological_cutoffs(timestamps, train_q: str = "0.80", val_q: str = "0.90"
     return int(t[nearest_rank(train_q, t.size) - 1]), int(t[nearest_rank(val_q, t.size) - 1])
 
 
-def group_start(timestamps, group_seconds: int = HOUR) -> np.ndarray:
-    """Start of the fixed UTC bucket containing each timestamp: (t // g) * g."""
-    return (np.asarray(timestamps, dtype=np.int64) // group_seconds) * group_seconds
+def to_hour_start(timestamps) -> np.ndarray:
+    """Start of the fixed UTC calendar hour containing each raw timestamp: (t // 3600) * 3600."""
+    return (np.asarray(timestamps, dtype=np.int64) // HOUR) * HOUR
 
 
-def bucket_end_exclusive(raw_cut: int, group_seconds: int = HOUR) -> int:
-    """First instant after the bucket containing ``raw_cut``: (raw_cut // g + 1) * g."""
-    return (int(raw_cut) // group_seconds + 1) * group_seconds
+def hour_end_exclusive(raw_cut: int) -> int:
+    """First instant after the UTC hour containing ``raw_cut``: (raw_cut // 3600 + 1) * 3600."""
+    return (int(raw_cut) // HOUR + 1) * HOUR
 
 
 def split_boundaries(timestamps, cfg: Config, raw_cuts: tuple[int, int] | None = None) -> dict:
@@ -190,8 +188,8 @@ def split_boundaries(timestamps, cfg: Config, raw_cuts: tuple[int, int] | None =
     raw_train, raw_val = raw_cuts or chronological_cutoffs(timestamps, cfg.train_quantile,
                                                            cfg.validation_quantile)
     return {"raw_train_cut": int(raw_train), "raw_validation_cut": int(raw_val),
-            "train_end_exclusive": bucket_end_exclusive(raw_train, cfg.group_seconds),
-            "validation_end_exclusive": bucket_end_exclusive(raw_val, cfg.group_seconds)}
+            "train_end_exclusive": hour_end_exclusive(raw_train),
+            "validation_end_exclusive": hour_end_exclusive(raw_val)}
 
 
 def assign_split(timestamps, train_end_exclusive: int, validation_end_exclusive: int) -> np.ndarray:
@@ -235,7 +233,7 @@ def annotate(ratings: pd.DataFrame, cfg: Config, bounds: dict, lut: np.ndarray) 
     """Add positive / hour_start / split / item_id; sort by (user_id, hour_start, movie_id)."""
     r = ratings[RATING_COLUMNS].copy()
     r["positive"] = r["rating"].to_numpy() >= cfg.positive_threshold
-    r["hour_start"] = group_start(r["timestamp"].to_numpy(), cfg.group_seconds)
+    r["hour_start"] = to_hour_start(r["timestamp"].to_numpy())
     r["split"] = assign_split(r["timestamp"].to_numpy(), bounds["train_end_exclusive"],
                               bounds["validation_end_exclusive"])
     mids = r["movie_id"].to_numpy()
@@ -274,7 +272,7 @@ class PositiveEvents:
     def before(self, user_id: int, prediction_time: int):
         """(item_ids, raw timestamps, hour_starts) of positive in-catalog events with raw ts < h.
 
-        ``prediction_time`` must be a group start, so "raw ts < h" equals "hour_start < h".
+        ``prediction_time`` must be an hour start, so "raw ts < h" equals "hour_start < h".
         """
         k = np.searchsorted(self.user_ids, user_id)
         if k == len(self.user_ids) or self.user_ids[k] != user_id:
@@ -487,7 +485,6 @@ def summarize(res: dict) -> dict:
     hours_per_user = tp.groupby("user_id")["hour_start"].nunique()
     n_ex = int(len(tr["sample_id"]))
     out = {
-        "group_seconds": cfg.group_seconds,
         "ratings": int(len(r)),
         "users": int(r["user_id"].nunique()),
         "rated_movies": int(r["movie_id"].nunique()),

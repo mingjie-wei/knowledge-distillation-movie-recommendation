@@ -6,7 +6,6 @@
 This script deliberately does NOT import src/. It re-parses the raw zip with plain Python and
 recomputes every expectation with naive per-user loops over fixed UTC hours
 (hour_start = timestamp // 3600 * 3600). Exit status is non-zero if any check fails.
-The second-level EDA counts are shown for reference only; they are not expected to match.
 """
 from __future__ import annotations
 
@@ -28,10 +27,6 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL_MD5 = "c4d9eecfca2ab87c1945afe126590906"
 H = 3600
-SECOND_LEVEL_REFERENCE = {  # historical exact-second protocol (team EDA); informational only
-    "train_records": 800_168, "catalog_size": 3_469, "training_examples": 252_451,
-    "validation_queries": 481, "validation_targets": 643, "test_queries": 954, "test_targets": 1_250,
-}
 
 results: list[dict] = []
 
@@ -104,7 +99,7 @@ def main() -> int:
     check("manifest raw percentile cutoffs and hour-aligned boundaries equal independent values",
           (cut["raw_train_cut"], cut["raw_validation_cut"], cut["train_end_exclusive"],
            cut["validation_end_exclusive"]) == (raw_train_cut, raw_val_cut, train_end, val_end)
-          and manifest["config"]["group_seconds"] == H,
+          and manifest["protocol"]["hour_seconds"] == H,
           f"raw {utc(raw_train_cut)} / {utc(raw_val_cut)} -> ends {utc(train_end)} / {utc(val_end)}")
     labels_per_hour = defaultdict(set)
     for _, _, _, t in raw:
@@ -346,10 +341,6 @@ def write_report(path: Path, manifest: dict, qs: dict) -> None:
          "archive without importing `src/` and recomputes expectations with naive per-user loops over fixed "
          "UTC hours.",
          "",
-         "> **Protocol change:** targets are fixed one-hour groups predicted at the start of the hour. "
-         "Results from the earlier exact-second outputs are not directly comparable. See "
-         "`hourly_vs_second_level.md` for the before/after comparison.",
-         "",
          "## Split boundaries",
          "",
          f"- Raw nearest-rank cutoffs (all ratings): 80th = {cut['raw_train_cut_utc']}, "
@@ -360,12 +351,12 @@ def write_report(path: Path, manifest: dict, qs: dict) -> None:
          f"test {c['records']['test']:,} (shares {c['record_shares']['train']:.4f} / "
          f"{c['record_shares']['validation']:.4f} / {c['record_shares']['test']:.4f}).",
          "",
-         "## Counts (hourly) vs historical second-level reference",
+         "## Counts",
          "",
-         "| Quantity | Hourly (computed) | Second-level reference |",
-         "|---|---:|---:|"]
-    for k, ref in SECOND_LEVEL_REFERENCE.items():
-        L.append(f"| {k} | {computed[k]:,} | {ref:,} |")
+         "| Quantity | Computed |",
+         "|---|---:|"]
+    for k, v in computed.items():
+        L.append(f"| {k} | {v:,} |")
     tg = c["training_target_group_size"]
     L += ["",
           "## Additional computed statistics",
@@ -393,9 +384,7 @@ def write_report(path: Path, manifest: dict, qs: dict) -> None:
     L.append("")
     path.write_text("\n".join(L), encoding="utf-8")
     (path.parent / "validation_results.json").write_text(
-        json.dumps({"checks": results, "hourly_vs_second_level_reference": {
-            k: {"hourly": computed[k], "second_level_reference": v} for k, v in SECOND_LEVEL_REFERENCE.items()}},
-            indent=2) + "\n", encoding="utf-8")
+        json.dumps({"checks": results, "counts": computed}, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

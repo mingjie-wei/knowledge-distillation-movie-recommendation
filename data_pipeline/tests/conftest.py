@@ -27,9 +27,8 @@ def build():
 
     The hour-aligned split boundaries are derived from the raw cutoffs exactly as in production.
     """
-    def _build(rows, raw_train_cut, raw_val_cut, lengths=(2, 3), min_train_positives=5,
-               group_seconds=H):
+    def _build(rows, raw_train_cut, raw_val_cut, lengths=(2, 3), min_train_positives=5):
         cfg = Config(sequence_lengths=lengths, canonical_sequence_length=lengths[0],
-                     min_train_positives=min_train_positives, group_seconds=group_seconds)
+                     min_train_positives=min_train_positives)
         return run_pipeline(frame(rows), cfg=cfg, cutoffs=(raw_train_cut, raw_val_cut))
     return _build

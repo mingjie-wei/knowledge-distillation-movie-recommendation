@@ -298,37 +298,16 @@
     {
       "check": "synthetic edge-case unit tests (pytest tests/)",
       "passed": true,
-      "detail": "23 passed in 0.17s"
+      "detail": "22 passed in 0.15s"
     }
   ],
-  "hourly_vs_second_level_reference": {
-    "train_records": {
-      "hourly": 800261,
-      "second_level_reference": 800168
-    },
-    "catalog_size": {
-      "hourly": 3469,
-      "second_level_reference": 3469
-    },
-    "training_examples": {
-      "hourly": 10532,
-      "second_level_reference": 252451
-    },
-    "validation_queries": {
-      "hourly": 481,
-      "second_level_reference": 481
-    },
-    "validation_targets": {
-      "hourly": 5295,
-      "second_level_reference": 643
-    },
-    "test_queries": {
-      "hourly": 954,
-      "second_level_reference": 954
-    },
-    "test_targets": {
-      "hourly": 8413,
-      "second_level_reference": 1250
-    }
+  "counts": {
+    "train_records": 800261,
+    "catalog_size": 3469,
+    "training_examples": 10532,
+    "validation_queries": 481,
+    "validation_targets": 5295,
+    "test_queries": 954,
+    "test_targets": 8413
   }
 }
