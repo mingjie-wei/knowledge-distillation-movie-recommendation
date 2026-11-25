@@ -1,0 +1,5 @@
+# Raw MovieLens data: license forbids redistribution; download per README.
+data/raw/*
+!data/raw/README.txt
+# Large generated binaries: regenerate with scripts/prepare_data.py (checksums in manifest.json).
+outputs/processed/*.npz

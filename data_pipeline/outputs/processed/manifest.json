@@ -1,0 +1,136 @@
+{
+  "project": "ECE 661 Team 22: Knowledge Distillation for Compact Sequential Movie Recommendation",
+  "component": "Member 1 data pipeline",
+  "generated_at_utc": "2026-11-25T05:05:32Z",
+  "environment": {
+    "python": "3.12.11",
+    "numpy": "2.2.6",
+    "pandas": "3.0.2"
+  },
+  "config": {
+    "positive_threshold": 4,
+    "train_quantile": "0.80",
+    "validation_quantile": "0.90",
+    "head_fraction": "0.20",
+    "min_train_positives": 5,
+    "sequence_lengths": [
+      50,
+      100
+    ],
+    "canonical_sequence_length": 50
+  },
+  "source": {
+    "path": "data/raw/ml-1m.zip",
+    "files": {
+      "ratings.dat": {
+        "bytes": 24594131,
+        "md5": "a89aa3591bc97d6d4e0c89459ff39362"
+      },
+      "movies.dat": {
+        "bytes": 171308,
+        "md5": "ef9fd9ff8d1b33faf73e2122c371e910"
+      },
+      "users.dat": {
+        "bytes": 134368,
+        "md5": "681c0711d0d4548cd3d4718a49c2dcd8"
+      }
+    },
+    "kind": "zip",
+    "md5": "c4d9eecfca2ab87c1945afe126590906",
+    "sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "official_md5": "c4d9eecfca2ab87c1945afe126590906",
+    "md5_matches_official": true
+  },
+  "cutoffs": {
+    "train_cut_unix": 975768738,
+    "train_cut_utc": "2000-12-02 14:52:18 UTC",
+    "validation_cut_unix": 978133414,
+    "validation_cut_utc": "2000-12-29 23:43:34 UTC",
+    "rule": "train: t <= train_cut; validation: train_cut < t <= validation_cut; test: t > validation_cut"
+  },
+  "counts": {
+    "ratings": 1000209,
+    "users": 6040,
+    "rated_movies": 3706,
+    "positive_ratings_all_periods": 575281,
+    "records": {
+      "train": 800168,
+      "validation": 100021,
+      "test": 100020
+    },
+    "positive_records": {
+      "train": 463021,
+      "validation": 57809,
+      "test": 54451
+    },
+    "heldout_positive_out_of_catalog": {
+      "validation": 24,
+      "test": 118
+    },
+    "catalog_size": 3469,
+    "head_movies": 694,
+    "head_min_train_positive_count": 196,
+    "training_examples": 252451,
+    "training_target_occurrences": 454462,
+    "training_multi_target_examples": 110513,
+    "training_examples_truncated": {
+      "50": 138992,
+      "100": 81755
+    },
+    "training_users_with_examples": 5384,
+    "validation_queries": 481,
+    "validation_target_occurrences": 643,
+    "validation_target_cohorts": {
+      "head": 450,
+      "less_popular": 193
+    },
+    "validation_funnel": {
+      "users_with_positive_in_window": 1103,
+      "excluded_no_training_ratings": 611,
+      "excluded_fewer_than_min_train_positives": 622,
+      "excluded_no_eligible_in_catalog_target": 0,
+      "selected": 481
+    },
+    "validation_mean_candidate_count": 3216.3700623700624,
+    "test_queries": 954,
+    "test_target_occurrences": 1250,
+    "test_target_cohorts": {
+      "head": 843,
+      "less_popular": 407
+    },
+    "test_funnel": {
+      "users_with_positive_in_window": 1188,
+      "excluded_no_training_ratings": 195,
+      "excluded_fewer_than_min_train_positives": 232,
+      "excluded_no_eligible_in_catalog_target": 2,
+      "selected": 954
+    },
+    "test_mean_candidate_count": 3221.0366876310272
+  },
+  "outputs": {
+    "train_L50.npz": {
+      "bytes": 5539776,
+      "sha256": "e5a3d1f96976dfbac9d5d98f09fc41fd35ccdc3afe4edb72e548b8099216f1dc"
+    },
+    "train_L100.npz": {
+      "bytes": 6454904,
+      "sha256": "03c07623379dc408303a8d43a58a449d71d688828955d051d0bed6321c259cf3"
+    },
+    "validation_queries.npz": {
+      "bytes": 576670,
+      "sha256": "4f5a697092e9d466d28e7aa967755101b9d2ee676cad784ae756e46d3d3e1ea1"
+    },
+    "test_queries.npz": {
+      "bytes": 1117679,
+      "sha256": "ef5a8ff78d33b7ea1f80c408ea3602d0a18a861d0101e0e2bb3ec26ec13e008a"
+    },
+    "catalog.csv": {
+      "bytes": 231999,
+      "sha256": "faddb213b54feed86a8c1d75502acdd6e2591099f7ff1d91d9e900cb2d6abcf4"
+    },
+    "seen_index.npz": {
+      "bytes": 5359025,
+      "sha256": "74fa10c0f94df8d582ec57e6ab8827b352cf01da309c66d536c3e24b5092896e"
+    }
+  }
+}
