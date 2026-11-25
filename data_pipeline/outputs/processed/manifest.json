@@ -1,7 +1,7 @@
 {
   "project": "ECE 661 Team 22: Knowledge Distillation for Compact Sequential Movie Recommendation",
   "component": "Member 1 data pipeline",
-  "generated_at_utc": "2026-11-25T05:05:32Z",
+  "generated_at_utc": "2026-11-25T15:58:35Z",
   "environment": {
     "python": "3.12.11",
     "numpy": "2.2.6",
@@ -17,7 +17,8 @@
       50,
       100
     ],
-    "canonical_sequence_length": 50
+    "canonical_sequence_length": 50,
+    "group_seconds": 3600
   },
   "source": {
     "path": "data/raw/ml-1m.zip",
@@ -41,27 +42,42 @@
     "official_md5": "c4d9eecfca2ab87c1945afe126590906",
     "md5_matches_official": true
   },
+  "protocol": {
+    "grouping": "fixed UTC buckets of 3600 s: group_start = (timestamp // group_seconds) * group_seconds",
+    "prediction_time": "start of the target group; inputs and exclusions use raw timestamp < start",
+    "note": "Hourly protocol change (previously exact-second groups). Results from the second-level outputs are not directly comparable."
+  },
   "cutoffs": {
-    "train_cut_unix": 975768738,
-    "train_cut_utc": "2000-12-02 14:52:18 UTC",
-    "validation_cut_unix": 978133414,
-    "validation_cut_utc": "2000-12-29 23:43:34 UTC",
-    "rule": "train: t <= train_cut; validation: train_cut < t <= validation_cut; test: t > validation_cut"
+    "raw_train_cut": 975768738,
+    "raw_validation_cut": 978133414,
+    "train_end_exclusive": 975769200,
+    "validation_end_exclusive": 978134400,
+    "raw_train_cut_utc": "2000-12-02 14:52:18 UTC",
+    "raw_validation_cut_utc": "2000-12-29 23:43:34 UTC",
+    "train_end_exclusive_utc": "2000-12-02 15:00:00 UTC",
+    "validation_end_exclusive_utc": "2000-12-30 00:00:00 UTC",
+    "rule": "raw cuts = nearest-rank 80th/90th percentile of ALL records; end_exclusive = (raw_cut // group_seconds + 1) * group_seconds; train: t < train_end_exclusive; validation: train_end_exclusive <= t < validation_end_exclusive; test: t >= validation_end_exclusive"
   },
   "counts": {
+    "group_seconds": 3600,
     "ratings": 1000209,
     "users": 6040,
     "rated_movies": 3706,
     "positive_ratings_all_periods": 575281,
     "records": {
-      "train": 800168,
-      "validation": 100021,
-      "test": 100020
+      "train": 800261,
+      "validation": 99961,
+      "test": 99987
+    },
+    "record_shares": {
+      "train": 0.800094,
+      "validation": 0.09994,
+      "test": 0.099966
     },
     "positive_records": {
-      "train": 463021,
-      "validation": 57809,
-      "test": 54451
+      "train": 463095,
+      "validation": 57748,
+      "test": 54438
     },
     "heldout_positive_out_of_catalog": {
       "validation": 24,
@@ -70,33 +86,71 @@
     "catalog_size": 3469,
     "head_movies": 694,
     "head_min_train_positive_count": 196,
-    "training_examples": 252451,
-    "training_target_occurrences": 454462,
-    "training_multi_target_examples": 110513,
-    "training_examples_truncated": {
-      "50": 138992,
-      "100": 81755
+    "users_with_positive_training_ratings": 5396,
+    "users_with_exactly_one_positive_training_group": 1824,
+    "training_examples": 10532,
+    "training_target_occurrences": 274397,
+    "training_multi_target_examples": 8898,
+    "training_target_group_size": {
+      "n": 10532,
+      "mean": 26.0536,
+      "median": 12.0,
+      "p95": 99.0,
+      "max": 352,
+      "share_gt_1": 0.8449
     },
-    "training_users_with_examples": 5384,
+    "training_examples_truncated": {
+      "50": 6584,
+      "100": 4264
+    },
+    "training_truncation_rate": {
+      "50": 0.6251,
+      "100": 0.4049
+    },
+    "training_users_with_examples": 3572,
     "validation_queries": 481,
-    "validation_target_occurrences": 643,
+    "validation_target_occurrences": 5295,
     "validation_target_cohorts": {
-      "head": 450,
-      "less_popular": 193
+      "head": 3687,
+      "less_popular": 1608
+    },
+    "validation_target_group_size": {
+      "n": 481,
+      "mean": 11.0083,
+      "median": 3.0,
+      "p95": 47.0,
+      "max": 138,
+      "share_gt_1": 0.6653
+    },
+    "validation_truncation_rate": {
+      "50": 0.7796,
+      "100": 0.5218
     },
     "validation_funnel": {
-      "users_with_positive_in_window": 1103,
-      "excluded_no_training_ratings": 611,
-      "excluded_fewer_than_min_train_positives": 622,
+      "users_with_positive_in_window": 1105,
+      "excluded_no_training_ratings": 613,
+      "excluded_fewer_than_min_train_positives": 624,
       "excluded_no_eligible_in_catalog_target": 0,
       "selected": 481
     },
-    "validation_mean_candidate_count": 3216.3700623700624,
+    "validation_mean_candidate_count": 3216.5696465696465,
     "test_queries": 954,
-    "test_target_occurrences": 1250,
+    "test_target_occurrences": 8413,
     "test_target_cohorts": {
-      "head": 843,
-      "less_popular": 407
+      "head": 6031,
+      "less_popular": 2382
+    },
+    "test_target_group_size": {
+      "n": 954,
+      "mean": 8.8187,
+      "median": 3.0,
+      "p95": 35.0,
+      "max": 135,
+      "share_gt_1": 0.7034
+    },
+    "test_truncation_rate": {
+      "50": 0.7474,
+      "100": 0.5147
     },
     "test_funnel": {
       "users_with_positive_in_window": 1188,
@@ -105,28 +159,28 @@
       "excluded_no_eligible_in_catalog_target": 2,
       "selected": 954
     },
-    "test_mean_candidate_count": 3221.0366876310272
+    "test_mean_candidate_count": 3221.4528301886794
   },
   "outputs": {
     "train_L50.npz": {
-      "bytes": 5539776,
-      "sha256": "e5a3d1f96976dfbac9d5d98f09fc41fd35ccdc3afe4edb72e548b8099216f1dc"
+      "bytes": 2112166,
+      "sha256": "378750621fd99fc373b354a111cb92a62cc120b8c73ed9475d5a420688ba67f5"
     },
     "train_L100.npz": {
-      "bytes": 6454904,
-      "sha256": "03c07623379dc408303a8d43a58a449d71d688828955d051d0bed6321c259cf3"
+      "bytes": 2422680,
+      "sha256": "9c71251d99c571ac6053efeb0c00d96e1f3cc999c01e887309e507c12f0db4ff"
     },
     "validation_queries.npz": {
-      "bytes": 576670,
-      "sha256": "4f5a697092e9d466d28e7aa967755101b9d2ee676cad784ae756e46d3d3e1ea1"
+      "bytes": 641205,
+      "sha256": "deb6882f1931caab636e1dc0350499ebce1bd224c966e599a7e2bd8061f791a5"
     },
     "test_queries.npz": {
-      "bytes": 1117679,
-      "sha256": "ef5a8ff78d33b7ea1f80c408ea3602d0a18a861d0101e0e2bb3ec26ec13e008a"
+      "bytes": 1239232,
+      "sha256": "b09a70d95a2d4856fd4da8bf5a4ab1dfa342df0fdb24f2e209a3d77212469661"
     },
     "catalog.csv": {
       "bytes": 231999,
-      "sha256": "faddb213b54feed86a8c1d75502acdd6e2591099f7ff1d91d9e900cb2d6abcf4"
+      "sha256": "8965132c76ab39823046be20099774d986231868a8091d76e33e9fdf6f9347eb"
     },
     "seen_index.npz": {
       "bytes": 5359025,

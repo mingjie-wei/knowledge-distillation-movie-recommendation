@@ -32,12 +32,14 @@ def main() -> None:
     ap.add_argument("--source", type=Path, default=ROOT / "data/raw/ml-1m.zip",
                     help="ml-1m.zip or a directory containing ml-1m/*.dat")
     ap.add_argument("--out", type=Path, default=ROOT / "outputs/processed")
+    ap.add_argument("--group-seconds", type=int, default=3600,
+                    help="fixed UTC group width (3600 = hourly protocol; 1 = legacy exact-second)")
     ap.add_argument("--allow-unofficial-archive", action="store_true",
                     help="continue even if the zip MD5 differs from the official release")
     args = ap.parse_args()
 
     t0 = time.time()
-    cfg = Config()
+    cfg = Config(group_seconds=args.group_seconds)
     ratings, movies, users, source_info = load_movielens(args.source)
     if source_info.get("kind") == "zip" and not source_info["md5_matches_official"]:
         msg = f"archive MD5 {source_info['md5']} != official {source_info['official_md5']}"
@@ -72,11 +74,20 @@ def main() -> None:
                         "pandas": pd.__version__},
         "config": cfg.to_dict(),
         "source": source_info,
-        "cutoffs": {"train_cut_unix": res["train_cut"], "train_cut_utc": utc(res["train_cut"]),
-                    "validation_cut_unix": res["val_cut"],
-                    "validation_cut_utc": utc(res["val_cut"]),
-                    "rule": "train: t <= train_cut; validation: train_cut < t <= validation_cut; "
-                            "test: t > validation_cut"},
+        "protocol": {
+            "grouping": f"fixed UTC buckets of {cfg.group_seconds} s: "
+                        "group_start = (timestamp // group_seconds) * group_seconds",
+            "prediction_time": "start of the target group; inputs and exclusions use raw timestamp < start",
+            "note": "Hourly protocol change (previously exact-second groups). Results from the "
+                    "second-level outputs are not directly comparable." if cfg.group_seconds == 3600 else
+                    "Non-default group width.",
+        },
+        "cutoffs": {**{k: v for k, v in res["bounds"].items()},
+                    **{f"{k}_utc": utc(v) for k, v in res["bounds"].items()},
+                    "rule": "raw cuts = nearest-rank 80th/90th percentile of ALL records; "
+                            "end_exclusive = (raw_cut // group_seconds + 1) * group_seconds; "
+                            "train: t < train_end_exclusive; validation: train_end_exclusive <= t < "
+                            "validation_end_exclusive; test: t >= validation_end_exclusive"},
         "counts": counts,
         "outputs": {p.name: {"bytes": p.stat().st_size, "sha256": file_digest(p, "sha256")}
                     for p in written},
@@ -89,7 +100,10 @@ def main() -> None:
                                              "catalog_size", "head_movies", "training_examples",
                                              "validation_queries", "validation_target_occurrences",
                                              "test_queries", "test_target_occurrences")}, indent=2))
-    print(f"Cutoffs: train {utc(res['train_cut'])}, validation {utc(res['val_cut'])}")
+    b = res["bounds"]
+    print(f"Raw cuts: {utc(b['raw_train_cut'])}, {utc(b['raw_validation_cut'])}; "
+          f"exclusive ends: train {utc(b['train_end_exclusive'])}, "
+          f"validation {utc(b['validation_end_exclusive'])}")
     print(f"Wrote {len(written) + 1} files to {out} in {time.time() - t0:.1f}s")
 
 

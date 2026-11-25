@@ -1,0 +1,246 @@
+{
+  "second": {
+    "bounds": {
+      "raw_train_cut": 975768738,
+      "raw_validation_cut": 978133414,
+      "train_end_exclusive": 975768739,
+      "validation_end_exclusive": 978133415
+    },
+    "counts": {
+      "group_seconds": 1,
+      "ratings": 1000209,
+      "users": 6040,
+      "rated_movies": 3706,
+      "positive_ratings_all_periods": 575281,
+      "records": {
+        "train": 800168,
+        "validation": 100021,
+        "test": 100020
+      },
+      "record_shares": {
+        "train": 0.800001,
+        "validation": 0.1,
+        "test": 0.099999
+      },
+      "positive_records": {
+        "train": 463021,
+        "validation": 57809,
+        "test": 54451
+      },
+      "heldout_positive_out_of_catalog": {
+        "validation": 24,
+        "test": 118
+      },
+      "catalog_size": 3469,
+      "head_movies": 694,
+      "head_min_train_positive_count": 196,
+      "users_with_positive_training_ratings": 5396,
+      "users_with_exactly_one_positive_training_group": 12,
+      "training_examples": 252451,
+      "training_target_occurrences": 454462,
+      "training_multi_target_examples": 110513,
+      "training_target_group_size": {
+        "n": 252451,
+        "mean": 1.8002,
+        "median": 1.0,
+        "p95": 4.0,
+        "max": 23,
+        "share_gt_1": 0.4378
+      },
+      "training_examples_truncated": {
+        "50": 138992,
+        "100": 81755
+      },
+      "training_truncation_rate": {
+        "50": 0.5506,
+        "100": 0.3238
+      },
+      "training_users_with_examples": 5384,
+      "validation_queries": 481,
+      "validation_target_occurrences": 643,
+      "validation_target_cohorts": {
+        "head": 450,
+        "less_popular": 193
+      },
+      "validation_target_group_size": {
+        "n": 481,
+        "mean": 1.3368,
+        "median": 1.0,
+        "p95": 3.0,
+        "max": 13,
+        "share_gt_1": 0.1767
+      },
+      "validation_truncation_rate": {
+        "50": 0.7775,
+        "100": 0.5218
+      },
+      "validation_funnel": {
+        "users_with_positive_in_window": 1103,
+        "excluded_no_training_ratings": 611,
+        "excluded_fewer_than_min_train_positives": 622,
+        "excluded_no_eligible_in_catalog_target": 0,
+        "selected": 481
+      },
+      "validation_mean_candidate_count": 3216.3700623700624,
+      "test_queries": 954,
+      "test_target_occurrences": 1250,
+      "test_target_cohorts": {
+        "head": 843,
+        "less_popular": 407
+      },
+      "test_target_group_size": {
+        "n": 954,
+        "mean": 1.3103,
+        "median": 1.0,
+        "p95": 3.0,
+        "max": 10,
+        "share_gt_1": 0.1771
+      },
+      "test_truncation_rate": {
+        "50": 0.7474,
+        "100": 0.5147
+      },
+      "test_funnel": {
+        "users_with_positive_in_window": 1188,
+        "excluded_no_training_ratings": 195,
+        "excluded_fewer_than_min_train_positives": 232,
+        "excluded_no_eligible_in_catalog_target": 2,
+        "selected": 954
+      },
+      "test_mean_candidate_count": 3221.0366876310272
+    }
+  },
+  "hourly": {
+    "bounds": {
+      "raw_train_cut": 975768738,
+      "raw_validation_cut": 978133414,
+      "train_end_exclusive": 975769200,
+      "validation_end_exclusive": 978134400
+    },
+    "counts": {
+      "group_seconds": 3600,
+      "ratings": 1000209,
+      "users": 6040,
+      "rated_movies": 3706,
+      "positive_ratings_all_periods": 575281,
+      "records": {
+        "train": 800261,
+        "validation": 99961,
+        "test": 99987
+      },
+      "record_shares": {
+        "train": 0.800094,
+        "validation": 0.09994,
+        "test": 0.099966
+      },
+      "positive_records": {
+        "train": 463095,
+        "validation": 57748,
+        "test": 54438
+      },
+      "heldout_positive_out_of_catalog": {
+        "validation": 24,
+        "test": 118
+      },
+      "catalog_size": 3469,
+      "head_movies": 694,
+      "head_min_train_positive_count": 196,
+      "users_with_positive_training_ratings": 5396,
+      "users_with_exactly_one_positive_training_group": 1824,
+      "training_examples": 10532,
+      "training_target_occurrences": 274397,
+      "training_multi_target_examples": 8898,
+      "training_target_group_size": {
+        "n": 10532,
+        "mean": 26.0536,
+        "median": 12.0,
+        "p95": 99.0,
+        "max": 352,
+        "share_gt_1": 0.8449
+      },
+      "training_examples_truncated": {
+        "50": 6584,
+        "100": 4264
+      },
+      "training_truncation_rate": {
+        "50": 0.6251,
+        "100": 0.4049
+      },
+      "training_users_with_examples": 3572,
+      "validation_queries": 481,
+      "validation_target_occurrences": 5295,
+      "validation_target_cohorts": {
+        "head": 3687,
+        "less_popular": 1608
+      },
+      "validation_target_group_size": {
+        "n": 481,
+        "mean": 11.0083,
+        "median": 3.0,
+        "p95": 47.0,
+        "max": 138,
+        "share_gt_1": 0.6653
+      },
+      "validation_truncation_rate": {
+        "50": 0.7796,
+        "100": 0.5218
+      },
+      "validation_funnel": {
+        "users_with_positive_in_window": 1105,
+        "excluded_no_training_ratings": 613,
+        "excluded_fewer_than_min_train_positives": 624,
+        "excluded_no_eligible_in_catalog_target": 0,
+        "selected": 481
+      },
+      "validation_mean_candidate_count": 3216.5696465696465,
+      "test_queries": 954,
+      "test_target_occurrences": 8413,
+      "test_target_cohorts": {
+        "head": 6031,
+        "less_popular": 2382
+      },
+      "test_target_group_size": {
+        "n": 954,
+        "mean": 8.8187,
+        "median": 3.0,
+        "p95": 35.0,
+        "max": 135,
+        "share_gt_1": 0.7034
+      },
+      "test_truncation_rate": {
+        "50": 0.7474,
+        "100": 0.5147
+      },
+      "test_funnel": {
+        "users_with_positive_in_window": 1188,
+        "excluded_no_training_ratings": 195,
+        "excluded_fewer_than_min_train_positives": 232,
+        "excluded_no_eligible_in_catalog_target": 2,
+        "selected": 954
+      },
+      "test_mean_candidate_count": 3221.4528301886794
+    }
+  },
+  "catalog_change": {
+    "item_id_mapping_unchanged": true,
+    "movies_with_changed_train_positive_count": 73,
+    "added_train_positive_ratings": 74,
+    "movies_with_changed_popularity_rank": 436,
+    "cohort_changes": [
+      {
+        "movie_id": 1096,
+        "title": "Sophie's Choice (1982)",
+        "second": "less_popular",
+        "hourly": "head",
+        "train_positive_count": 196
+      },
+      {
+        "movie_id": 1147,
+        "title": "When We Were Kings (1996)",
+        "second": "head",
+        "hourly": "less_popular",
+        "train_positive_count": 196
+      }
+    ]
+  }
+}

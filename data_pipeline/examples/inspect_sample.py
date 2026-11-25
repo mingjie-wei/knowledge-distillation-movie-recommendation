@@ -32,27 +32,32 @@ def main():
     title = lambda i: f"{cat.at[int(i), 'title']} [{cat.at[int(i), 'cohort']}]"
 
     train = load_training(P, L=50)
-    i = args.index if args.index is not None else int(np.flatnonzero(train.target_size > 1)[0])
+    i = args.index if args.index is not None else int(np.flatnonzero((train.target_size > 1)
+                                                                      & (train.target_size <= 5))[0])
     ex = train.example(i)
     print(f"TRAINING EXAMPLE sample_id={ex['sample_id']} user={ex['user_id']} "
-          f"target time={when(ex['target_timestamp'])} UTC")
+          f"target hour={when(ex['hour_start'])} UTC (prediction at the start of the hour)")
     print(f"  input length {ex['input_length']} of {ex['history_length_full']} earlier positives "
           f"(window 50, left-padded with 0)")
-    for item, ts in list(zip(ex["history"], ex["history_timestamps"]))[-5:]:
+    for item, ts, hs in list(zip(ex["history"], ex["history_timestamps"], ex["history_hour_start"]))[-5:]:
         if item:
-            print(f"    ... {when(ts)}  {title(item)}")
-    print(f"  target set ({len(ex['targets'])} simultaneous, unordered):")
-    for item in ex["targets"]:
-        print(f"    -> {title(item)}")
+            print(f"    ... hour {when(hs)} (rated {when(ts)})  {title(item)}")
+    print(f"  target set ({len(ex['targets'])} items rated in that hour, unordered):")
+    for item, ts in list(zip(ex["targets"], ex["target_event_timestamps"]))[:8]:
+        print(f"    -> {when(ts)}  {title(item)}")
+    if len(ex["targets"]) > 8:
+        print(f"    ... and {len(ex['targets']) - 8} more")
 
     vq = load_queries(P, "validation")
     q = vq.query(args.query, L=50)
     print(f"\nVALIDATION QUERY query_id={q['query_id']} user={q['user_id']} "
-          f"time={when(q['target_timestamp'])} UTC")
+          f"hour={when(q['hour_start'])} UTC")
     print(f"  history: {q['input_length']} of {q['history_length_full']} positives; "
           f"excluded (rated earlier, any stars): {len(q['seen_item_ids'])}; candidates: {q['candidate_count']}")
-    for item in q["targets"]:
+    for item in q["targets"][:8]:
         print(f"    -> target {title(item)}")
+    if len(q["targets"]) > 8:
+        print(f"    ... and {len(q['targets']) - 8} more targets")
 
     # Applying the exclusion mask to model scores (random scores stand in for a model).
     scores = np.random.default_rng(0).normal(size=vq.catalog_size + 1)

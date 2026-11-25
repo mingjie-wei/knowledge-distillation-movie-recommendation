@@ -11,6 +11,11 @@ Files in ``outputs/processed/`` (all NPZ files load with ``np.load(..., allow_pi
 
 Variable-sized groups (targets, seen items) are stored flattened with CSR offsets:
 ``values[offsets[i]:offsets[i+1]]`` belongs to row i, and ``len(offsets) == n_rows + 1``.
+
+Hourly protocol: ``target_timestamp`` is the PREDICTION time and equals ``hour_start`` (the start
+of the target UTC hour). ``history_timestamps`` hold RAW event times (audit); ``history_hour_start``
+holds each history item's hour group. ``target_event_timestamps`` (aligned with
+``target_item_ids``) hold the raw times of the target ratings.
 """
 from __future__ import annotations
 
@@ -28,9 +33,10 @@ CATALOG_FILE = "catalog.csv"
 SEEN_INDEX_FILE = "seen_index.npz"
 MANIFEST_FILE = "manifest.json"
 
-TRAIN_SHARED_KEYS = ("sample_id", "user_id", "target_timestamp", "history_length_full",
-                     "target_offsets", "target_item_ids", "target_size")
-TRAIN_PER_L_KEYS = ("history", "history_timestamps", "input_length")
+TRAIN_SHARED_KEYS = ("sample_id", "user_id", "hour_start", "target_timestamp",
+                     "history_length_full", "target_offsets", "target_item_ids",
+                     "target_event_timestamps", "target_size")
+TRAIN_PER_L_KEYS = ("history", "history_timestamps", "history_hour_start", "input_length")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -95,7 +101,8 @@ class TrainingExamples:
     """Arrays from ``train_L{L}.npz`` loaded into memory.
 
     Shapes: history (n, L) int32 left-padded with 0 (most recent item in the last column);
-    history_timestamps (n, L) int32, 0 at padding; equal timestamps mark simultaneous items.
+    history_timestamps (n, L) int32 raw event times, 0 at padding; history_hour_start (n, L)
+    int32 hour group of each item, 0 at padding (equal values = same hourly group).
     """
 
     def __init__(self, path: Path):
@@ -120,11 +127,14 @@ class TrainingExamples:
     def example(self, i: int) -> dict:
         d = self.data
         return {"sample_id": int(d["sample_id"][i]), "user_id": int(d["user_id"][i]),
+                "hour_start": int(d["hour_start"][i]),
                 "target_timestamp": int(d["target_timestamp"][i]),
                 "history": d["history"][i], "history_timestamps": d["history_timestamps"][i],
+                "history_hour_start": d["history_hour_start"][i],
                 "input_length": int(d["input_length"][i]),
                 "history_length_full": int(d["history_length_full"][i]),
-                "targets": self.targets(i)}
+                "targets": self.targets(i),
+                "target_event_timestamps": _csr(d["target_event_timestamps"], d["target_offsets"], i)}
 
     def batch(self, indices) -> dict:
         """Numpy batch. ``targets`` is (B, max_targets) right-padded with 0; ``target_size`` gives
@@ -136,6 +146,7 @@ class TrainingExamples:
         for b, i in enumerate(idx):
             tgt[b, :sizes[b]] = self.targets(int(i))
         return {"sample_id": d["sample_id"][idx], "user_id": d["user_id"][idx],
+                "hour_start": d["hour_start"][idx],
                 "target_timestamp": d["target_timestamp"][idx], "history": d["history"][idx],
                 "input_length": d["input_length"][idx], "targets": tgt, "target_size": sizes}
 
@@ -175,9 +186,11 @@ class EvalQueries:
     def query(self, i: int, L: int = 50) -> dict:
         d = self.data
         return {"query_id": int(d["query_id"][i]), "user_id": int(d["user_id"][i]),
+                "hour_start": int(d["hour_start"][i]),
                 "target_timestamp": int(d["target_timestamp"][i]),
                 "history": d[f"history_L{L}"][i],
                 "history_timestamps": d[f"history_timestamps_L{L}"][i],
+                "history_hour_start": d[f"history_hour_start_L{L}"][i],
                 "input_length": int(d[f"input_length_L{L}"][i]),
                 "history_length_full": int(d["history_length_full"][i]),
                 "targets": self.targets(i), "seen_item_ids": self.seen_item_ids(i),

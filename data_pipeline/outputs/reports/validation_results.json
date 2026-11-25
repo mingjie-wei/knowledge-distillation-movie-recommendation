@@ -6,14 +6,19 @@
       "detail": "c4d9eecfca2ab87c1945afe126590906"
     },
     {
-      "check": "manifest cutoffs equal independently computed cutoffs",
+      "check": "manifest raw percentile cutoffs and hour-aligned boundaries equal independent values",
       "passed": true,
-      "detail": "train 2000-12-02 14:52:18 UTC, validation 2000-12-29 23:43:34 UTC"
+      "detail": "raw 2000-12-02 14:52:18 UTC / 2000-12-29 23:43:34 UTC -> ends 2000-12-02 15:00:00 UTC / 2000-12-30 00:00:00 UTC"
     },
     {
-      "check": "records at each cutoff timestamp kept in the earlier split",
+      "check": "no UTC hour straddles two partitions",
       "passed": true,
-      "detail": "4 record(s) at train cut, 1 at validation cut"
+      "detail": "12,637 distinct hours, 0 straddling"
+    },
+    {
+      "check": "split record counts match t < train_end / t < validation_end rule",
+      "passed": true,
+      "detail": "{\"train\": 800261, \"validation\": 99961, \"test\": 99987}"
     },
     {
       "check": "output train_L50.npz present and sha256 matches manifest",
@@ -71,32 +76,47 @@
       "detail": ""
     },
     {
-      "check": "training example keys (user, target timestamp) match raw recomputation",
+      "check": "training keys (user, hour_start) match raw hourly recomputation",
       "passed": true,
-      "detail": "252,451 examples"
+      "detail": "10,532 examples"
     },
     {
-      "check": "training target sets and uncapped history lengths match raw for ALL examples",
-      "passed": true,
-      "detail": ""
-    },
-    {
-      "check": "no duplicate (user, timestamp) examples; each simultaneous group is one example",
+      "check": "training target sets, raw target times and uncapped history lengths match raw (ALL rows)",
       "passed": true,
       "detail": ""
     },
     {
-      "check": "training examples contain no held-out interactions (targets and inputs <= train cut)",
+      "check": "each (user, hour) is exactly one example (no within-hour split)",
       "passed": true,
       "detail": ""
     },
     {
-      "check": "L=50: every input item is strictly earlier than its target timestamp",
+      "check": "users with exactly one positive training hour (no examples) match manifest",
+      "passed": true,
+      "detail": "1,824 users"
+    },
+    {
+      "check": "prediction time = hour_start (multiple of 3600); target ratings lie inside [h, h+3600)",
       "passed": true,
       "detail": ""
     },
     {
-      "check": "L=50: padding is 0 and left-aligned; input_length = min(full, L)",
+      "check": "training examples contain no held-out interactions (targets and inputs < train_end)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "L=50: every input rating is strictly before its prediction hour (raw ts < h)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "L=50: history_hour_start = hour of raw time; non-decreasing within rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "L=50: padding 0 and left-aligned; input_length = min(full, L)",
       "passed": true,
       "detail": ""
     },
@@ -106,12 +126,17 @@
       "detail": ""
     },
     {
-      "check": "L=100: every input item is strictly earlier than its target timestamp",
+      "check": "L=100: every input rating is strictly before its prediction hour (raw ts < h)",
       "passed": true,
       "detail": ""
     },
     {
-      "check": "L=100: padding is 0 and left-aligned; input_length = min(full, L)",
+      "check": "L=100: history_hour_start = hour of raw time; non-decreasing within rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "L=100: padding 0 and left-aligned; input_length = min(full, L)",
       "passed": true,
       "detail": ""
     },
@@ -121,7 +146,7 @@
       "detail": ""
     },
     {
-      "check": "50/100 variants share identical sample IDs, users, timestamps, targets",
+      "check": "50/100 variants share identical sample IDs, users, hours, targets",
       "passed": true,
       "detail": ""
     },
@@ -131,24 +156,29 @@
       "detail": ""
     },
     {
-      "check": "histories of 5,000 random examples equal direct raw filtering (both L)",
+      "check": "histories of 5,000 random rows equal direct raw filtering (items, raw times, hours)",
       "passed": true,
       "detail": "0 mismatches"
     },
     {
-      "check": "tied history items identifiable via equal history_timestamps",
+      "check": "hourly groups identifiable in histories via equal history_hour_start",
       "passed": true,
-      "detail": "3,917,037 adjacent tied pairs in L=50 windows"
+      "detail": "383,877 adjacent same-hour pairs in L=50 windows"
     },
     {
-      "check": "validation: query users are exactly the eligible users (>=5 train positives, eligible target)",
+      "check": "validation: query users = users with >=5 positive training ratings and an eligible hour",
       "passed": true,
       "detail": "481 queries"
     },
     {
-      "check": "validation: target timestamp = first eligible group; target set matches raw",
+      "check": "validation: query hour = first eligible hour; target set matches raw",
       "passed": true,
-      "detail": "643 target occurrences"
+      "detail": "5,295 target occurrences"
+    },
+    {
+      "check": "validation: target_timestamp = hour_start",
+      "passed": true,
+      "detail": ""
     },
     {
       "check": "validation: histories (full length, L=50, L=100) match raw",
@@ -176,9 +206,9 @@
       "detail": "0 mismatches"
     },
     {
-      "check": "validation: ratings at/after query time never appear in the exclusion set",
+      "check": "validation: no rating from the target hour or later enters history or exclusions",
       "passed": true,
-      "detail": ""
+      "detail": "0 violations"
     },
     {
       "check": "validation: exclusions complete beyond the 50-item window",
@@ -188,17 +218,22 @@
     {
       "check": "validation: earlier low-rated (1-3) catalog items are excluded and absent from inputs",
       "passed": true,
-      "detail": "481 queries have earlier low-rated catalog items; 0 violations"
+      "detail": "481 queries with earlier low ratings; 0 violations"
     },
     {
-      "check": "test: query users are exactly the eligible users (>=5 train positives, eligible target)",
+      "check": "test: query users = users with >=5 positive training ratings and an eligible hour",
       "passed": true,
       "detail": "954 queries"
     },
     {
-      "check": "test: target timestamp = first eligible group; target set matches raw",
+      "check": "test: query hour = first eligible hour; target set matches raw",
       "passed": true,
-      "detail": "1250 target occurrences"
+      "detail": "8,413 target occurrences"
+    },
+    {
+      "check": "test: target_timestamp = hour_start",
+      "passed": true,
+      "detail": ""
     },
     {
       "check": "test: histories (full length, L=50, L=100) match raw",
@@ -226,32 +261,32 @@
       "detail": "0 mismatches"
     },
     {
-      "check": "test: ratings at/after query time never appear in the exclusion set",
+      "check": "test: no rating from the target hour or later enters history or exclusions",
       "passed": true,
-      "detail": ""
+      "detail": "0 violations"
     },
     {
       "check": "test: exclusions complete beyond the 50-item window",
       "passed": true,
-      "detail": "817 queries exclude items outside their 50-item input"
+      "detail": "816 queries exclude items outside their 50-item input"
     },
     {
       "check": "test: earlier low-rated (1-3) catalog items are excluded and absent from inputs",
       "passed": true,
-      "detail": "948 queries have earlier low-rated catalog items; 0 violations"
+      "detail": "948 queries with earlier low ratings; 0 violations"
     },
     {
       "check": "test: histories include already-observed validation positives",
       "passed": true,
-      "detail": "9,508 validation-period positives inside test histories"
+      "detail": "9,469 validation-period positives inside test histories"
     },
     {
-      "check": "out-of-catalog movies exist in held-out data and never receive item IDs",
+      "check": "out-of-catalog movies exist and never receive item IDs",
       "passed": true,
       "detail": "237 rated movies outside catalog"
     },
     {
-      "check": "seen_index lookups equal raw prior-rated sets for 1,000 training examples",
+      "check": "seen_index lookups at hour start equal raw prior-rated sets (1,000 training rows)",
       "passed": true,
       "detail": "0 mismatches"
     },
@@ -261,68 +296,39 @@
       "detail": ""
     },
     {
-      "check": "all computed counts equal the team EDA reference",
-      "passed": true,
-      "detail": ""
-    },
-    {
       "check": "synthetic edge-case unit tests (pytest tests/)",
       "passed": true,
-      "detail": "17 passed in 0.10s"
+      "detail": "23 passed in 0.17s"
     }
   ],
-  "computed_vs_reference": {
-    "ratings": {
-      "computed": 1000209,
-      "reference": 1000209
-    },
-    "positive_ratings_all_periods": {
-      "computed": 575281,
-      "reference": 575281
-    },
+  "hourly_vs_second_level_reference": {
     "train_records": {
-      "computed": 800168,
-      "reference": 800168
-    },
-    "train_positive_ratings": {
-      "computed": 463021,
-      "reference": 463021
+      "hourly": 800261,
+      "second_level_reference": 800168
     },
     "catalog_size": {
-      "computed": 3469,
-      "reference": 3469
-    },
-    "head_movies": {
-      "computed": 694,
-      "reference": 694
+      "hourly": 3469,
+      "second_level_reference": 3469
     },
     "training_examples": {
-      "computed": 252451,
-      "reference": 252451
+      "hourly": 10532,
+      "second_level_reference": 252451
     },
     "validation_queries": {
-      "computed": 481,
-      "reference": 481
+      "hourly": 481,
+      "second_level_reference": 481
     },
     "validation_targets": {
-      "computed": 643,
-      "reference": 643
+      "hourly": 5295,
+      "second_level_reference": 643
     },
     "test_queries": {
-      "computed": 954,
-      "reference": 954
+      "hourly": 954,
+      "second_level_reference": 954
     },
     "test_targets": {
-      "computed": 1250,
-      "reference": 1250
-    },
-    "train_cut_utc": {
-      "computed": "2000-12-02 14:52:18 UTC",
-      "reference": "2000-12-02 14:52:18 UTC"
-    },
-    "validation_cut_utc": {
-      "computed": "2000-12-29 23:43:34 UTC",
-      "reference": "2000-12-29 23:43:34 UTC"
+      "hourly": 8413,
+      "second_level_reference": 1250
     }
   }
 }
