@@ -1,32 +1,29 @@
-# Member 1 data pipeline: MovieLens 1M for sequential recommendation
+# Data pipeline: MovieLens 1M for sequential recommendation
 
 ECE 661 Team 22, *Knowledge Distillation for Compact Sequential Movie Recommendation*.
 This folder turns the raw MovieLens 1M archive into model-ready training examples, fixed
 validation/test queries, a frozen item catalog and a timestamp-aware candidate-exclusion index.
 It contains no models, training, distillation, negative sampling or metrics.
 
-> **Protocol change: hourly target groups.** Targets are now fixed one-hour UTC groups,
-> predicted at the start of each hour. Earlier outputs used exact-second groups. Counts changed
-> substantially (training examples 252,451 → 10,532), so **results from the second-level outputs
-> are not directly comparable** to hourly results. See
-> [`outputs/reports/hourly_vs_second_level.md`](outputs/reports/hourly_vs_second_level.md).
-> `--group-seconds 1` reproduces the old protocol exactly (verified array-for-array).
+> **Hourly target groups.** Targets are fixed one-hour UTC groups,
+> predicted at the start of each hour. Inputs and candidate exclusions use only
+> ratings recorded strictly before that hour.
 
 ## Commands
 
 Run from this folder (`data_pipeline/`). Requires Python 3.10+ with numpy and pandas
 (pytest for tests): `pip install -r requirements.txt`.
 
-The raw archive is not committed (the MovieLens license forbids redistribution). Download it once:
+The raw archive is not committed. Download the official release once:
 
 ```bash
+mkdir -p data/raw
 curl -L -o data/raw/ml-1m.zip https://files.grouplens.org/datasets/movielens/ml-1m.zip
 ```
 
 ```bash
 python scripts/prepare_data.py      # raw -> outputs/processed/   (~3 s)
 python scripts/verify_outputs.py    # independent raw-data checks + pytest -> outputs/reports/  (~5 s)
-python scripts/compare_grouping.py  # before/after: exact-second vs hourly -> outputs/reports/
 python -m pytest -q tests           # synthetic edge-case tests only
 python examples/inspect_sample.py   # one training example + one validation query, with titles
 ```
@@ -44,12 +41,11 @@ src/candidate_mask.py      SeenIndex (seen_before / exclusion masks / update) + 
 src/dataset.py             on-disk schema, writers and loaders (TrainingExamples, EvalQueries)
 scripts/prepare_data.py    generates outputs/processed/ and manifest.json
 scripts/verify_outputs.py  re-derives everything from the raw zip without importing src/
-scripts/compare_grouping.py  second-level vs hourly comparison report
 tests/                     23 synthetic edge-case tests
 examples/inspect_sample.py
 data/raw/ml-1m.zip         source archive (download; not committed)
 outputs/processed/         generated data (NPZ gitignored; catalog.csv and manifest.json committed)
-outputs/reports/           validation_report.md, hourly_vs_second_level.md (+ .json)
+outputs/reports/           validation_report.md and validation_results.json
 ```
 
 ## Protocol
@@ -94,7 +90,7 @@ n = 10,532 rows. Both files have **identical** `sample_id`, `user_id`, `hour_sta
 | `sample_id` | int64 | (n,) | Stable ID = row index, ordered by (user_id, hour_start); same in both files |
 | `user_id` | int64 | (n,) | Raw MovieLens user ID |
 | `hour_start` | int64 | (n,) | Start of the target UTC hour (Unix s) = prediction time |
-| `target_timestamp` | int64 | (n,) | Same as `hour_start` (name kept for loader compatibility) |
+| `target_timestamp` | int64 | (n,) | Same as `hour_start`: the prediction time |
 | `history` | int32 | (n, L) | Last L earlier positive item IDs, **left-padded with 0**; most recent hour last |
 | `history_timestamps` | int32 | (n, L) | Raw event time of each history item; 0 at padding |
 | `history_hour_start` | int32 | (n, L) | Hour group of each history item; 0 at padding |
@@ -170,18 +166,17 @@ movie_id, rating, timestamp`) returns a rebuilt index and leaves `idx` unchanged
 frozen, so new or out-of-catalog movies are recorded in raw history with item ID 0. To rebuild from
 scratch, rerun `scripts/prepare_data.py`.
 
-## Loader API changes
+## Loader API
 
-The calls are unchanged: `load_training`, `load_queries`, `.example()`, `.batch()`, `.query()`,
-`.exclusion_mask()`, and every `SeenIndex` method.
+Use `load_training`, `load_queries`, `.example()`, `.batch()`, `.query()`,
+`.exclusion_mask()`, and the `SeenIndex` methods to access processed data.
 
-- **New fields:** `hour_start`, `history_hour_start` (`history_hour_start_L{50,100}` in query
-  files) and `target_event_timestamps`. `example()`, `query()` and `batch()` also return
-  `hour_start`.
-- **Changed meaning:** `target_timestamp` is now the hour start (prediction time), not a raw
-  rating time.
-- **`history_timestamps`** still holds raw event times, but within an hour they are no longer
-  sorted, because items there are ordered by movie ID.
+- `example()`, `query()` and `batch()` return `hour_start`, the prediction time.
+- `target_timestamp` equals `hour_start`.
+- `history_hour_start` identifies each input item's hourly group.
+- `history_timestamps` contains raw event times for auditing. Within each hour,
+  items are serialized by movie ID, so their raw timestamps need not be sorted.
+- `target_event_timestamps` preserves the raw rating time of each target item.
 
 ## Hand-off
 
@@ -200,9 +195,6 @@ The calls are unchanged: `load_training`, `load_queries`, `.example()`, `.batch(
   positions, apply `exclusion_mask(i)`, then rank. Targets are sets.
 - Use `catalog.csv` `cohort` for head / less-popular metrics. Target occurrences are
   3,687 head / 1,608 less popular (validation) and 6,031 / 2,382 (test).
-  The item-ID mapping is unchanged from the second-level outputs, but the later train boundary
-  adds 74 training positives, which moves two movies across the head threshold of 196 positives
-  (see the comparison report).
 - With larger target sets, metric choice matters: Recall@K is capped when a set has more than K
   items.
 
@@ -225,10 +217,10 @@ It also runs the pytest suite and writes `outputs/reports/validation_report.md`.
 
 ## Notes and limitations
 
-- **Far fewer training examples:** hourly grouping leaves 10,532 examples (4.2% of the
-  second-level count). 1,824 users have only one positive training hour and contribute no
-  example. Thresholds were deliberately not changed; whether this is enough training signal must
-  be judged by the modelling team.
+- **Training coverage:** the dataset contains 10,532 grouped training examples. A total of
+  1,824 users have only one positive training hour and contribute no training example, because
+  that first hour supplies context only. Whether the available training signal is sufficient
+  must be assessed through model training and validation.
 - **One rating per (user, movie):** the protocol assumes this. It holds in ML-1M and is enforced
   by `validate_raw`.
 - **int32 times:** `history_timestamps` and `history_hour_start` are int32 (valid until 2038).
