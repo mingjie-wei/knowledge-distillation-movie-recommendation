@@ -1,19 +1,18 @@
-"""Validation Recall@K / NDCG@K for model selection during training (Member 2).
+"""Validation Recall@K / NDCG@K for model selection during training.
 
 FOR MODEL SELECTION ONLY. Official results (test set, head / less-popular breakdown,
-efficiency) come from Member 3's evaluation code, not from this file.
+efficiency) not from this file.
 
 Rules:
-  * Validation queries only. This file refuses to load the test set, so the test set
-    is never used to pick epochs or hyperparameters.
   * Same metric definition as the team's popularity baseline:
       - full-catalog ranking; movies the user rated before the target hour (any stars)
         and the padding item 0 are excluded
       - Recall@K = hits / |T|               (|T| = size of the target bundle)
       - NDCG@K   = DCG / IDCG, binary relevance, IDCG over min(K, |T|) perfect slots
       - both averaged over queries (every user counts equally)
-  * Self-check: popularity scores must give Recall@10 = 0.0564 and NDCG@10 = 0.0791 on
-    the hourly validation set. Run it from the repo root:
+  * Self-check: popularity scores from evaluate() must equal the step-by-step loop in
+    training/popularity_baseline.py (Recall@10 0.0564, NDCG@10 0.0791 on the hourly
+    validation set). Run it from the repo root:
         python -m training.validation_metric
 """
 from __future__ import annotations
@@ -26,12 +25,9 @@ import pandas as pd
 import torch
 
 from data_pipeline.src.dataset import load_queries
+from training.popularity_baseline import compute_popularity_baseline
 
 DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "data_pipeline" / "outputs" / "processed"
-
-# Expected popularity-baseline numbers on the hourly validation set (self-check).
-POPULARITY_RECALL_AT_10 = 0.0564
-POPULARITY_NDCG_AT_10 = 0.0791
 
 
 class ValidationSet:
@@ -44,7 +40,7 @@ class ValidationSet:
     """
 
     def __init__(self, processed_dir: Path | str = DEFAULT_PROCESSED_DIR, L: int = 50):
-        q = load_queries(Path(processed_dir), "validation")  # never "test"
+        q = load_queries(Path(processed_dir), "validation")  
         self.num_queries = len(q)
         self.catalog_size = q.catalog_size  # N; item IDs are 1..N, 0 is padding
         self.L = L
@@ -127,10 +123,13 @@ def popularity_score_fn(processed_dir: Path | str = DEFAULT_PROCESSED_DIR):
 if __name__ == "__main__":
     val = ValidationSet()
     result = evaluate(popularity_score_fn(), val)
+    # Expected numbers come directly from the step-by-step loop in popularity_baseline.py.
+    expected_recall, expected_ndcg = compute_popularity_baseline(str(DEFAULT_PROCESSED_DIR))
+
     print(f"{val.num_queries} validation queries, {val.catalog_size} movies")
-    print(f"popularity  Recall@10 = {result['recall@10']:.4f}  NDCG@10 = {result['ndcg@10']:.4f}")
-    ok = (round(result["recall@10"], 4) == POPULARITY_RECALL_AT_10
-          and round(result["ndcg@10"], 4) == POPULARITY_NDCG_AT_10)
-    print("self-check PASSED" if ok else
-          f"self-check FAILED: expected {POPULARITY_RECALL_AT_10} / {POPULARITY_NDCG_AT_10}")
+    print(f"evaluate()           Recall@10 = {result['recall@10']:.4f}  NDCG@10 = {result['ndcg@10']:.4f}")
+    print(f"popularity_baseline  Recall@10 = {expected_recall:.4f}  NDCG@10 = {expected_ndcg:.4f}")
+    ok = (abs(result["recall@10"] - expected_recall) < 1e-9
+          and abs(result["ndcg@10"] - expected_ndcg) < 1e-9)
+    print("self-check PASSED" if ok else "self-check FAILED: the two calculations disagree")
     raise SystemExit(0 if ok else 1)
