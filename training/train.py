@@ -1,4 +1,4 @@
-"""Shared training loop for the teacher, the ordinary student and (later) the distilled student.
+"""Shared training loop for the teacher, the ordinary student and the distilled student.
 
 Every epoch:
   1. train on all 10,532 examples in shuffled batches (training/data.py)
@@ -13,12 +13,17 @@ Examples, run from the repo root:
     python -m training.train --model student --seed 0
     python -m training.train --model student --seed 0 --L 100      # optional ablation
 
+Distilled student (same size as the student, also learns from a saved teacher):
+    python -m training.train --model student --seed 0 \
+        --teacher training/checkpoints/teacher_L50_seed0.pt --kd-alpha 0.5 --kd-temperature 2
+
 On Google Colab, save to Google Drive so models survive the session ending:
     python -m training.train --model teacher --checkpoint-dir /content/drive/MyDrive/kd_checkpoints
 
 Output, in training/checkpoints/ (git-ignored) or the folder given by --checkpoint-dir:
     {name}.pt        best model: weights + the settings needed to rebuild it
-    {name}.json      one line per epoch: train loss, validation Recall/NDCG, time
+    {name}.json      one line per epoch: train loss (and its hard / soft parts when
+                     distilling), validation Recall/NDCG, time
 Load a saved model anywhere with:  model = load_model("training/checkpoints/teacher_L50_seed0.pt")
 """
 from __future__ import annotations
@@ -33,7 +38,7 @@ import numpy as np
 import torch
 
 from training.data import TrainingData, make_train_loader
-from training.loss import bundle_loss
+from training.loss import bundle_loss, distillation_loss
 from training.model import SASRec, STUDENT_CONFIG, TEACHER_CONFIG, count_parameters
 from training.validation_metric import ValidationSet, evaluate
 
@@ -64,6 +69,24 @@ def hard_loss(model, batch, device):
                        batch["exclusion_mask"].to(device))
 
 
+def make_distillation_loss(teacher: SASRec, alpha: float, temperature: float):
+    """Loss function for the distilled student. The teacher is frozen: eval mode
+    (no dropout) and no gradient, so only the student learns."""
+    teacher.eval()
+    for p in teacher.parameters():
+        p.requires_grad_(False)
+
+    def loss_fn(model, batch, device):
+        history = batch["history"].to(device)
+        with torch.no_grad():
+            teacher_scores = teacher(history)
+        return distillation_loss(model(history), teacher_scores, batch["targets"].to(device),
+                                 batch["target_mask"].to(device),
+                                 batch["exclusion_mask"].to(device),
+                                 alpha=alpha, temperature=temperature)
+    return loss_fn
+
+
 def save_model(model: SASRec, path: Path, model_kwargs: dict, extra: dict) -> None:
     torch.save({"model_kwargs": model_kwargs, "state_dict": model.state_dict(), **extra}, path)
 
@@ -83,8 +106,9 @@ def train(model: SASRec, data: TrainingData, val: ValidationSet, name: str, mode
           checkpoint_dir: Path | str = CHECKPOINT_DIR) -> dict:
     """Train with early stopping on validation NDCG@10. Returns the best epoch's results.
 
-    loss_fn(model, batch, device) -> scalar loss. The default is the hard-target bundle
-    loss; the distilled student will pass a loss that also uses the teacher.
+    loss_fn(model, batch, device) -> scalar loss, or (loss, {part: number}) to also log
+    the loss parts. The default is the hard-target bundle loss; the distilled student
+    passes make_distillation_loss(...), which also uses the teacher.
     """
     checkpoint_dir = Path(checkpoint_dir)
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
@@ -106,8 +130,13 @@ def train(model: SASRec, data: TrainingData, val: ValidationSet, name: str, mode
         model.train()
         start = time.time()
         total_loss, num_batches = 0.0, 0
+        part_sums = {}
         for batch in loader:
             loss = loss_fn(model, batch, device)
+            if isinstance(loss, tuple):                     # (loss, parts) from distillation
+                loss, parts = loss
+                for key, value in parts.items():
+                    part_sums[key] = part_sums.get(key, 0.0) + value
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -119,6 +148,7 @@ def train(model: SASRec, data: TrainingData, val: ValidationSet, name: str, mode
         model.eval()
         metrics = evaluate(score_fn, val, device=device)
         row = {"epoch": epoch, "train_loss": total_loss / num_batches,
+               **{f"train_{key}": value / num_batches for key, value in part_sums.items()},
                "val_recall@10": metrics["recall@10"], "val_ndcg@10": metrics["ndcg@10"],
                "train_seconds": train_seconds}
         log.append(row)
@@ -133,7 +163,8 @@ def train(model: SASRec, data: TrainingData, val: ValidationSet, name: str, mode
         else:
             epochs_without_improvement += 1
 
-        print(f"epoch {epoch:3d}  loss {row['train_loss']:.4f}  "
+        parts_text = "".join(f"({key} {row[f'train_{key}']:.4f}) " for key in part_sums)
+        print(f"epoch {epoch:3d}  loss {row['train_loss']:.4f} {parts_text} "
               f"val Recall@10 {metrics['recall@10']:.4f}  NDCG@10 {metrics['ndcg@10']:.4f}  "
               f"{train_seconds:5.1f}s{'  *best' if improved else ''}")
         with open(log_path, "w") as f:
@@ -163,6 +194,12 @@ def main() -> None:
     parser.add_argument("--device", default="auto", help="auto, cpu, cuda or mps")
     parser.add_argument("--checkpoint-dir", default=str(CHECKPOINT_DIR),
                         help="where to save the model and log (e.g. a Google Drive folder on Colab)")
+    parser.add_argument("--teacher", default=None,
+                        help="saved teacher .pt; if given, train a distilled model")
+    parser.add_argument("--kd-alpha", type=float, default=0.5,
+                        help="weight of the hard (true target) loss; 1 - alpha goes to the teacher")
+    parser.add_argument("--kd-temperature", type=float, default=2.0,
+                        help="temperature T that softens both score lists")
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -172,9 +209,22 @@ def main() -> None:
     model_kwargs = {"num_items": data.catalog_size, "max_len": args.L,
                     "dropout": args.dropout, **MODEL_CONFIGS[args.model]}
     model = SASRec(**model_kwargs)
+
+    loss_fn = hard_loss
     name = f"{args.model}_L{args.L}_seed{args.seed}"
-    train(model, data, val, name, model_kwargs, seed=args.seed, epochs=args.epochs,
-          patience=args.patience, batch_size=args.batch_size, lr=args.lr,
+    if args.teacher:
+        teacher = load_model(args.teacher, device)
+        if teacher.max_len != args.L or teacher.num_items != data.catalog_size:
+            raise ValueError(f"teacher was trained with L={teacher.max_len}, "
+                             f"{teacher.num_items} items; this run uses L={args.L}, "
+                             f"{data.catalog_size} items")
+        print(f"teacher: {args.teacher} ({count_parameters(teacher):,} parameters, frozen)")
+        loss_fn = make_distillation_loss(teacher, args.kd_alpha, args.kd_temperature)
+        name = (f"distilled_{args.model}_L{args.L}_seed{args.seed}"
+                f"_a{args.kd_alpha:g}_T{args.kd_temperature:g}")
+
+    train(model, data, val, name, model_kwargs, loss_fn=loss_fn, seed=args.seed,
+          epochs=args.epochs, patience=args.patience, batch_size=args.batch_size, lr=args.lr,
           weight_decay=args.weight_decay, device=device, checkpoint_dir=args.checkpoint_dir)
 
 

@@ -10,7 +10,7 @@ Then average over the examples in the batch, so every example counts equally,
 whatever its bundle size.
 
 This is the "hard target" loss used by all three models. The distilled student adds
-a teacher (soft target) term on top of it later.
+a teacher (soft target) term on top of it: see distillation_loss below.
 """
 from __future__ import annotations
 
@@ -37,3 +37,36 @@ def bundle_loss(scores: torch.Tensor, targets: torch.Tensor, target_mask: torch.
     penalty = -target_log_chance * target_mask                             # step 3, padding -> 0
     per_example = penalty.sum(dim=1) / target_mask.sum(dim=1)              # step 4
     return per_example.mean()
+
+
+def distillation_loss(student_scores: torch.Tensor, teacher_scores: torch.Tensor,
+                      targets: torch.Tensor, target_mask: torch.Tensor,
+                      exclusion_mask: torch.Tensor, alpha: float = 0.5,
+                      temperature: float = 2.0) -> tuple[torch.Tensor, dict]:
+    """Loss for the distilled student: hard targets + the teacher's soft targets.
+
+        loss = alpha * hard + (1 - alpha) * T^2 * KL(teacher || student)
+
+    hard   the bundle loss above, on the true targets.
+    soft   both score lists are divided by the temperature T, then turned into chances
+           over the SAME candidates (movies the user already rated and padding are hidden
+           for both). KL measures how far the student's chances are from the teacher's.
+           A higher T flattens the teacher's chances, so the student also learns how the
+           teacher ranks the less likely movies. T^2 keeps the soft part's size comparable
+           when T changes (Hinton et al., 2015).
+    alpha  weight of the hard part: 1 = ordinary student (no teacher), 0 = teacher only.
+
+    teacher_scores must come from a frozen teacher (no gradient). Returns the total loss
+    and the two parts (as numbers) for logging.
+    """
+    hard = bundle_loss(student_scores, targets, target_mask, exclusion_mask)
+
+    student_log_chance = F.log_softmax(
+        student_scores.masked_fill(exclusion_mask, HIDDEN_SCORE) / temperature, dim=1)
+    teacher_chance = F.softmax(
+        teacher_scores.masked_fill(exclusion_mask, HIDDEN_SCORE) / temperature, dim=1)
+    # KL(teacher || student), summed over movies and averaged over the examples.
+    soft = F.kl_div(student_log_chance, teacher_chance, reduction="batchmean")
+
+    total = alpha * hard + (1 - alpha) * temperature ** 2 * soft
+    return total, {"hard": hard.item(), "soft": soft.item()}
