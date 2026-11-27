@@ -52,6 +52,8 @@ training/                  SASRec model, bundle loss, training loop, validation 
 
 ## Training
 
+Full guide (all options, outputs, Google Colab steps, common errors): [training/README.md](training/README.md).
+
 Run from the repo root after `prepare_data.py`.
 
 ```bash
