@@ -8,6 +8,10 @@ Bundles have different sizes (median 12, max 352), so in each batch the targets 
 right-padded with 0 to the biggest bundle in that batch, and target_mask marks the
 real ones. History never contains anything from the target hour, so no extra leakage handling is needed here.
 
+exclusion_mask marks, for each example, every movie the user rated (any stars) before
+the target hour, plus padding 0. The loss hides these, so training ranks the same
+candidates as validation. It comes from Member 1's SeenIndex, queried at hour_start.
+
 Run from the repo root to print one batch:
     python -m training.data
 """
@@ -18,7 +22,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from data_pipeline.src.dataset import load_training
+from data_pipeline.src.dataset import load_seen_index, load_training
 
 DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "data_pipeline" / "outputs" / "processed"
 
@@ -28,6 +32,7 @@ class TrainingData(Dataset):
 
     def __init__(self, processed_dir: Path | str = DEFAULT_PROCESSED_DIR, L: int = 50):
         self.examples = load_training(Path(processed_dir), L=L)  # Member 1's loader
+        self.seen_index = load_seen_index(Path(processed_dir))  # all ratings, any stars
         self.L = L
         self.catalog_size = self.examples.catalog_size          # N = 3,469; item 0 = padding
 
@@ -41,6 +46,8 @@ class TrainingData(Dataset):
         """Turn a list of example indices into one batch of tensors."""
         b = self.examples.batch(indices)                        # Member 1's numpy batch
         targets = torch.as_tensor(b["targets"], dtype=torch.long)
+        # Rated before the START of the target hour (never a raw time inside the hour).
+        exclusion = self.seen_index.exclusion_mask_batch(b["user_id"], b["hour_start"])
         return {
             "history": torch.as_tensor(b["history"], dtype=torch.long),        # (B, L)
             "targets": targets,                                                # (B, maxT), 0 = padding
@@ -48,6 +55,7 @@ class TrainingData(Dataset):
             "target_size": torch.as_tensor(b["target_size"], dtype=torch.long),  # (B,)
             "user_id": torch.as_tensor(b["user_id"], dtype=torch.long),          # (B,) raw user ID
             "hour_start": torch.as_tensor(b["hour_start"], dtype=torch.long),    # (B,) prediction time
+            "exclusion_mask": torch.as_tensor(exclusion),                        # (B, N+1), True = hide
         }
 
 
