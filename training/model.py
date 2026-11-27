@@ -89,7 +89,7 @@ class SASRec(nn.Module):
         with torch.no_grad():
             self.item_embedding.weight[0].zero_()                        # padding stays 0
 
-        # Optional Log-Q / popularity correction (team sprint plan, for Member 3's bias
+        # Optional Log-Q / popularity correction (team sprint plan, for bias
         # experiments). OFF by default (logit_adjust_tau = 0): scores are unchanged.
         # All main runs (teacher, student, distilled student) keep it OFF so the
         # distillation comparison stays clean. Our loss already scores the full catalog,
