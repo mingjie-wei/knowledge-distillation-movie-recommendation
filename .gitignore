@@ -218,3 +218,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project data (moved from data_pipeline/.gitignore) ----
+# Raw MovieLens data: license forbids redistribution; download per README.
+data/raw/*
+!data/raw/README.txt
+# Large generated binaries: regenerate with scripts/prepare_data.py (checksums in manifest.json).
+outputs/processed/*.npz
+
+# macOS folder settings
+.DS_Store

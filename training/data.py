@@ -22,9 +22,9 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from data_pipeline.src.dataset import load_seen_index, load_training
+from src.dataset import load_seen_index, load_training
 
-DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "data_pipeline" / "outputs" / "processed"
+DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "outputs" / "processed"
 
 
 class TrainingData(Dataset):

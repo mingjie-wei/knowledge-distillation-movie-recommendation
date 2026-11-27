@@ -13,9 +13,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from data_pipeline.src.dataset import load_queries
+from src.dataset import load_queries
 
-PROCESSED_DIR = str(Path(__file__).resolve().parents[1] / "data_pipeline" / "outputs" / "processed")
+PROCESSED_DIR = str(Path(__file__).resolve().parents[1] / "outputs" / "processed")
 K = 10
 
 

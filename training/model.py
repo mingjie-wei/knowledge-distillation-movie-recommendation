@@ -26,7 +26,7 @@ import pandas as pd
 import torch
 from torch import nn
 
-DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "data_pipeline" / "outputs" / "processed"
+DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "outputs" / "processed"
 
 TEACHER_CONFIG = {"num_blocks": 2, "hidden_size": 128}
 STUDENT_CONFIG = {"num_blocks": 1, "hidden_size": 32}

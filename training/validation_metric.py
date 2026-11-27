@@ -24,10 +24,10 @@ import numpy as np
 import pandas as pd
 import torch
 
-from data_pipeline.src.dataset import load_queries
+from src.dataset import load_queries
 from training.popularity_baseline import compute_popularity_baseline
 
-DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "data_pipeline" / "outputs" / "processed"
+DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "outputs" / "processed"
 
 
 class ValidationSet:
