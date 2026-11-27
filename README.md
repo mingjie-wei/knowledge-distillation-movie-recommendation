@@ -61,10 +61,25 @@ python -m training.train --model student --seed 0       # 1 block, 32 features
 python -m training.train --model student --L 100        # optional history-length ablation
 ```
 
+**Distilled student** (student size, also learns from a saved teacher; train the teacher first):
+
+```bash
+python -m training.train --model student --seed 0 \
+    --teacher training/checkpoints/teacher_L50_seed0.pt --kd-alpha 0.5 --kd-temperature 2
+```
+
+- Loss = `alpha * hard + (1 - alpha) * T^2 * KL(teacher || student)`. Both models hide the same
+  already-rated movies; the teacher is frozen.
+- `--kd-alpha` is the weight on the true targets (1 = ordinary student, 0 = teacher only);
+  `--kd-temperature` (T) softens both score lists. Pick both by validation NDCG@10.
+- The teacher must use the same `--L`. The model is saved as
+  `distilled_student_L50_seed0_a0.5_T2.pt`, so runs with different settings don't overwrite
+  each other.
+
 ```
 training/data.py                 shuffled training batches + exclusion masks (from SeenIndex)
 training/model.py                one configurable SASRec (teacher / student sizes); Log-Q hook off by default
-training/loss.py                 bundle loss: full-catalog cross-entropy averaged over the target bundle
+training/loss.py                 bundle loss (full-catalog cross-entropy averaged over the bundle) + distillation loss
 training/train.py                training loop: early stopping on validation NDCG@10, saves the best model
 training/validation_metric.py    validation Recall@10 / NDCG@10, for model selection only
 training/popularity_baseline.py  step-by-step popularity baseline used by the self-check
