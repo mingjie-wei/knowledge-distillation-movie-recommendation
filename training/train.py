@@ -1,6 +1,7 @@
 """Shared training loop for the teacher, the ordinary student and the distilled student.
 
-Every epoch:
+First, a quick self-check of the validation scoring (validation_metric.self_check;
+skip with --skip-check). Then every epoch:
   1. train on all 10,532 examples in shuffled batches (training/data.py)
   2. score the validation set (training/validation_metric.py)
   3. if validation NDCG@10 is the best so far, save the model
@@ -40,7 +41,7 @@ import torch
 from training.data import TrainingData, make_train_loader
 from training.loss import bundle_loss, distillation_loss
 from training.model import SASRec, STUDENT_CONFIG, TEACHER_CONFIG, count_parameters
-from training.validation_metric import ValidationSet, evaluate
+from training.validation_metric import ValidationSet, evaluate, self_check
 
 CHECKPOINT_DIR = Path(__file__).resolve().parent / "checkpoints"
 MODEL_CONFIGS = {"teacher": TEACHER_CONFIG, "student": STUDENT_CONFIG}
@@ -200,7 +201,15 @@ def main() -> None:
                         help="weight of the hard (true target) loss; 1 - alpha goes to the teacher")
     parser.add_argument("--kd-temperature", type=float, default=2.0,
                         help="temperature T that softens both score lists")
+    parser.add_argument("--skip-check", action="store_true",
+                        help="skip the validation self-check that runs before training")
     args = parser.parse_args()
+
+    # Before spending time on training, check that the validation scoring works on this
+    # machine's data (a few seconds). Stops here if it does not.
+    if not args.skip_check and not self_check():
+        raise SystemExit("self-check FAILED: not training. Rerun scripts/prepare_data.py and "
+                         "python -m training.validation_metric to investigate.")
 
     set_seed(args.seed)
     device = pick_device(args.device)

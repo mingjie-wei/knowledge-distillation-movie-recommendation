@@ -120,11 +120,14 @@ def popularity_score_fn(processed_dir: Path | str = DEFAULT_PROCESSED_DIR):
     return lambda histories: scores.expand(histories.shape[0], -1)
 
 
-if __name__ == "__main__":
-    val = ValidationSet()
-    result = evaluate(popularity_score_fn(), val)
+def self_check(processed_dir: Path | str = DEFAULT_PROCESSED_DIR) -> bool:
+    """Score the popularity baseline two ways, with evaluate() and with the step-by-step
+    loop in popularity_baseline.py, and check that they agree. Takes a few seconds.
+    train.py runs this before every training run."""
+    val = ValidationSet(processed_dir)
+    result = evaluate(popularity_score_fn(processed_dir), val)
     # Expected numbers come directly from the step-by-step loop in popularity_baseline.py.
-    expected_recall, expected_ndcg = compute_popularity_baseline(str(DEFAULT_PROCESSED_DIR))
+    expected_recall, expected_ndcg = compute_popularity_baseline(str(processed_dir))
 
     print(f"{val.num_queries} validation queries, {val.catalog_size} movies")
     print(f"evaluate()           Recall@10 = {result['recall@10']:.4f}  NDCG@10 = {result['ndcg@10']:.4f}")
@@ -132,4 +135,8 @@ if __name__ == "__main__":
     ok = (abs(result["recall@10"] - expected_recall) < 1e-9
           and abs(result["ndcg@10"] - expected_ndcg) < 1e-9)
     print("self-check PASSED" if ok else "self-check FAILED: the two calculations disagree")
-    raise SystemExit(0 if ok else 1)
+    return ok
+
+
+if __name__ == "__main__":
+    raise SystemExit(0 if self_check() else 1)

@@ -55,7 +55,7 @@ training/                  SASRec model, bundle loss, training loop, validation 
 Run from the repo root after `prepare_data.py`.
 
 ```bash
-python -m training.validation_metric                    # self-check: popularity Recall@10 0.0564 / NDCG@10 0.0791
+python -m training.validation_metric                    # self-check (also runs automatically before each training run)
 python -m training.train --model teacher --seed 0       # 2 blocks, 128 features
 python -m training.train --model student --seed 0       # 1 block, 32 features
 python -m training.train --model student --L 100        # optional history-length ablation
