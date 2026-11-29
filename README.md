@@ -272,3 +272,78 @@ It also runs the pytest suite and writes `outputs/reports/validation_report.md`.
   (about 0.01 ms per row).
 - **NPZ writes:** files are serialized in memory and then written in one sequential pass, because
   a direct `np.savez` into a OneDrive-synced folder timed out.
+
+
+## Colab experiments and final analysis
+
+Start with `notebooks/run_colab.ipynb` and run its cells in order. Commit and push the
+local code first so that Colab can clone the updated repository. Checkpoints, training
+logs, selected settings, and evaluation reports are saved in the shared Google Drive
+folder configured in the notebook.
+
+### Run sequence
+
+- **Step 1: Set up Colab.** Mount Google Drive, clone or update the repository, and
+  install the required packages. Confirm that `SHARED_DIR` points to your team's folder.
+
+- **Step 2: Prepare and check the data.** Download MovieLens 1M if it is missing, then
+  run `scripts/prepare_data.py` and `scripts/verify_outputs.py`. These build and check
+  the chronological splits, training catalog, input histories, and candidate exclusion
+  masks. Resolve any verification failure before training.
+
+- **Step 3: Choose the teacher using seed 0.** Train `teacher` and `teacher_large`.
+  Each run saves its best checkpoint using validation NDCG@10 and stops when that score
+  has not improved for the configured number of epochs. The notebook selects the
+  teacher architecture with the higher best validation NDCG@10.
+
+- **Step 4: Tune the ordinary student using seed 0.** Run four combinations of learning
+  rate and dropout. Select the combination with the highest validation NDCG@10 and
+  keep its checkpoint as the ordinary-student result for seed 0.
+
+- **Step 5: Tune the distilled student using seed 0.** Freeze the selected teacher and
+  run six combinations of distillation weight (`alpha`) and temperature, using the
+  selected student learning rate and dropout. Alpha weights the observed-target loss;
+  `1 - alpha` weights teacher guidance. Select the best combination using validation
+  NDCG@10. Save the teacher architecture, student settings, and distillation settings
+  in `selected_config.json` on Drive.
+
+- **Step 6: Repeat the selected configurations on seeds 1 and 2.** Train the winning
+  teacher architecture, ordinary student, and distilled student without changing the
+  selected settings. Each distilled student learns from the teacher trained on the
+  same seed. Together with seed 0, this gives three runs of each selected model.
+
+- **Step 7: Evaluate validation performance.** Run `evaluation/run_eval.py --split val`
+  separately for each seed, using that seed's teacher for top-10 overlap. Save reports
+  as `eval_val_L50_seed{seed}.json`. Reports include the popularity baseline,
+  recommendation quality, popularity-group results, and efficiency measurements.
+  Use the same hardware and precision when comparing inference latency.
+
+- **Step 8: Optionally compare longer histories.** Set `RUN_L100 = True` to train the
+  selected teacher architecture and ordinary student with 100 input items instead of
+  50, then evaluate on validation. This is a seed-0-only comparison without distillation,
+  not a full three-seed experiment. Decide whether to include it before final testing.
+
+- **Step 9: Run the final test evaluation.** Keep the test cells commented out throughout
+  tuning. Once all configurations and checkpoints are fixed, uncomment and run the
+  final test cells once per seed. They save `eval_test_L50_seed{seed}.json` and refuse
+  to overwrite an existing report. If you selected the optional L100 comparison,
+  enable its separate seed-0 test cell too. Do not use test results to retune models.
+
+- **Step 10: Export tables and figures.** Run `notebooks/analysis_plots.ipynb` with
+  `SPLIT = "test"` after final evaluation. It reads `selected_config.json`, checks that
+  all three seeds of the selected models are present with matching overlap teachers,
+  and exports CSV tables and PNG figures to Drive's `figures/` directory. You can also
+  run it with `SPLIT = "val"` after Step 7 to inspect validation results during development.
+
+### How to read the results
+
+- **Popularity baseline:** this ranking is determined by training popularity and does
+  not depend on a random seed, so it appears once in the summary.
+- **Popularity-group recall:** `head_recall@10` and `less_popular_recall@10` average
+  recall across users who have targets in that group. The corresponding
+  `head_micro_recall@10` and `less_popular_micro_recall@10` divide total retrieved targets
+  by total targets in the group. Both use the same full-catalog recommendation lists.
+- **Training cost:** tables cover the selected runs. Distilled-student time minus
+  ordinary-student time estimates additional training cost, but does not isolate the
+  teacher's prediction time. Different stopping epochs and hardware affect the estimate;
+  validation time and hyperparameter-search costs are excluded.

@@ -40,11 +40,11 @@ import torch
 
 from training.data import TrainingData, make_train_loader
 from training.loss import bundle_loss, distillation_loss
-from training.model import SASRec, STUDENT_CONFIG, TEACHER_CONFIG, count_parameters
+from training.model import SASRec, STUDENT_CONFIG, TEACHER_CONFIG, TEACHER_LARGE_CONFIG, count_parameters
 from training.validation_metric import ValidationSet, evaluate, self_check
 
 CHECKPOINT_DIR = Path(__file__).resolve().parent / "checkpoints"
-MODEL_CONFIGS = {"teacher": TEACHER_CONFIG, "student": STUDENT_CONFIG}
+MODEL_CONFIGS = {"teacher": TEACHER_CONFIG, "teacher_large": TEACHER_LARGE_CONFIG, "student": STUDENT_CONFIG}
 
 
 def pick_device(name: str = "auto") -> torch.device:

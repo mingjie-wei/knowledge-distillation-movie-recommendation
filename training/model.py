@@ -29,6 +29,7 @@ from torch import nn
 DEFAULT_PROCESSED_DIR = Path(__file__).resolve().parents[1] / "outputs" / "processed"
 
 TEACHER_CONFIG = {"num_blocks": 2, "hidden_size": 128}
+TEACHER_LARGE_CONFIG = {"num_blocks": 3, "hidden_size": 256, "num_heads": 2}
 STUDENT_CONFIG = {"num_blocks": 1, "hidden_size": 32}
 
 # Score given to the padding item 0. A large negative number rather than -inf, so that
