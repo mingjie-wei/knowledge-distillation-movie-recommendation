@@ -34,7 +34,7 @@ this audit, and no production file was changed.
 | Repository | `mingjie-wei/knowledge-distillation-movie-recommendation` |
 | Base branch | `main` (newest branch; contains the merged Colab workflow, PR #2, plus teacher tuning) |
 | Inspected commit | `d536d274fbb3b6988b3b8a70c1ec8a36aa70933f` (2026-11-29) |
-| Audit branch | `feature/farnoosh-student-validation` |
+| Audit branch | `feature/ordinary-student-validation` |
 | Other branches | `feat/colab-distillation-workflow` (b245c10) is already merged into `main`; `sasrec` (935594e) and `feature/hourly-target-groups` (226de51) are older ancestors |
 | Proposal | `ECE661_Team22_Proposal.pdf` (team Drive) |
 | Files inspected | `training/{model,loss,data,train,validation_metric,popularity_baseline}.py`, `evaluation/{run_eval,metrics,reports,efficiency}.py`, `src/{candidate_mask,dataset,preprocessing}.py`, `scripts/prepare_data.py`, `notebooks/run_colab.ipynb` (code **and saved outputs**), `README.md`, `training/README.md`, existing tests |
