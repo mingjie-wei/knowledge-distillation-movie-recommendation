@@ -1,0 +1,48 @@
+{
+  "search_space": {
+    "lr": [
+      0.0001,
+      0.0003,
+      0.0005,
+      0.001
+    ],
+    "dropout": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "weight_decay": [
+      0.0,
+      1e-05,
+      0.0001,
+      0.0005,
+      0.001
+    ]
+  },
+  "n_configurations": 100,
+  "baseline": {
+    "lr": 0.0003,
+    "dropout": 0.2,
+    "weight_decay": 0.0
+  },
+  "distribution": "optuna CategoricalDistribution over the exact listed values",
+  "fixed": {
+    "L": 50,
+    "num_blocks": 1,
+    "hidden_size": 32,
+    "num_heads": 1,
+    "ffn_hidden_size": 32,
+    "activation": "relu",
+    "optimizer": "adam",
+    "batch_size": 128,
+    "max_epochs": 200,
+    "patience": 20,
+    "lr_scheduler": null,
+    "loss": "bundle_loss (full-catalog cross-entropy, training/loss.py)",
+    "logit_adjust_tau": 0.0,
+    "selection_metric": "ndcg@10",
+    "secondary_metric": "recall@10"
+  }
+}

@@ -50,8 +50,8 @@ def _save(fig, out: Path, name: str) -> list[Path]:
     return paths
 
 
-def _note(fig, text: str) -> None:
-    fig.text(0.0, -0.02, text, ha="left", va="top", fontsize=7.5, color="#555555", wrap=True)
+def _note(fig, text: str, y: float = -0.02) -> None:
+    fig.text(0.0, y, text, ha="left", va="top", fontsize=7.5, color="#555555", wrap=True)
 
 
 def load(exp_dir: Path) -> dict:
@@ -132,7 +132,7 @@ def fig_importance(d, out):
     ax.set_title("Hyperparameter importance (exploratory)")
     ax.grid(axis="y", visible=False)
     _note(fig, f"Estimated from {imp['n_configurations']} unique Stage-1 configurations; "
-               "not a reliable ranking with this few points.")
+               "not a reliable ranking with this few points.", y=-0.1)
     return _save(fig, out, "fig2_param_importance")
 
 
@@ -200,7 +200,7 @@ def fig_marginal(d, out, name: str, number: int):
                plt.Line2D([], [], marker="s", ls="", color=BASELINE, label="Baseline")]
     if d["selected_id"]:
         handles.append(plt.Line2D([], [], marker="D", ls="", color=SELECTED, label="Selected"))
-    ax.legend(handles=handles, fontsize=7, loc="lower left")
+    ax.legend(handles=handles, fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1.0))
     _note(fig, "Other hyperparameters vary between points; this is a marginal view, not a "
                "controlled one-factor experiment.")
     return _save(fig, out, f"fig{number}_{name}_vs_ndcg")
@@ -228,14 +228,12 @@ def fig_curves(d, out):
             axes[1, col].plot(g["epoch"], g["val_ndcg@10"], **kw)
             best = g.loc[g["val_ndcg@10"].idxmax()]
             axes[1, col].scatter(best["epoch"], best["val_ndcg@10"], s=14, color=color, zorder=3)
-            axes[1, col].text(g["epoch"].iloc[-1], g["val_ndcg@10"].iloc[-1], f" s{seed}",
-                              fontsize=6.5, color="#555555", va="center")
         axes[0, col].set_title(f"{role}\n{cid}")
         axes[1, col].set_xlabel("Epoch")
     axes[0, 0].set_ylabel("Training loss")
     axes[1, 0].set_ylabel("Validation NDCG@10")
-    _note(fig, "Solid = final seeds 7-9, dashed = selection seeds; dot = best epoch (saved "
-               "checkpoint). Each run stops 20 epochs after its best epoch.")
+    _note(fig, "Solid = final seeds 7-9, dashed = selection seeds (0, 4, 5, 6); dot = best epoch "
+               "(saved checkpoint). Each run stops 20 epochs after its best epoch.")
     fig.suptitle("Learning curves", y=1.0)
     return _save(fig, out, "fig7_learning_curves")
 
@@ -284,16 +282,18 @@ def fig_final(d, out):
         return []
     per = f[~f["seed"].astype(str).isin(["mean", "sd (ddof=1)"])].copy()
     per["seed"] = per["seed"].astype(int)
-    panels = [("ndcg@10", "NDCG@10"), ("recall@10", "Recall@10")]
+    panels = [("ndcg@10", "NDCG@10\nall targets"), ("recall@10", "Recall@10\nall targets")]
     if "head_ndcg@10" in per:
-        panels += [("head_ndcg@10", "NDCG@10, popular targets"),
-                   ("less_popular_ndcg@10", "NDCG@10, less-popular targets")]
-    fig, axes = plt.subplots(1, len(panels), figsize=(2.5 * len(panels), 3.2))
+        panels += [("head_ndcg@10", "NDCG@10\npopular targets"),
+                   ("less_popular_ndcg@10", "NDCG@10\nless-popular targets")]
+    fig, axes = plt.subplots(1, len(panels), figsize=(3.0 * len(panels), 3.4))
+    fig.subplots_adjust(wspace=0.55)
+    markers = ["o", "s", "^", "D", "v"]
     for ax, (col, label) in zip(np.atleast_1d(axes), panels):
         vals = per[col].to_numpy(float)
-        ax.scatter(np.zeros(len(vals)), vals, color=SELECTED, s=30, zorder=3)
-        for v, s in zip(vals, per["seed"]):
-            ax.text(0.06, v, f"seed {s}", fontsize=7, va="center", color="#555555")
+        for i, (v, s) in enumerate(zip(vals, per["seed"])):
+            ax.scatter(0.08 * i, v, color=SELECTED, s=30, zorder=3,
+                       marker=markers[i % len(markers)], label=f"seed {s}")
         m, sd = vals.mean(), vals.std(ddof=1) if len(vals) > 1 else 0.0
         ax.errorbar(-0.18, m, yerr=sd, fmt="_", color=INK, capsize=4, markersize=12)
         ax.text(-0.24, m, f"{m:.4f}\n±{sd:.4f}", fontsize=7, ha="right", va="center")
@@ -302,7 +302,8 @@ def fig_final(d, out):
         ax.set_title(label, fontsize=9)
         pad = max((vals.max() - vals.min()) * 0.6, abs(m) * 0.02, 1e-4)
         ax.set_ylim(vals.min() - pad, vals.max() + pad)
-    fig.suptitle(f"Final independent training seeds: {d['selected_id']}", y=1.02)
+    np.atleast_1d(axes)[0].legend(fontsize=7, loc="lower right", handletextpad=0.2)
+    fig.suptitle(f"Final independent training seeds: {d['selected_id']}", y=1.1)
     _note(fig, "Mean ± sample SD over training seeds 7-9 on the validation users (training "
                "replicates, not an independent data evaluation).")
     return _save(fig, out, "fig9_final_seeds")

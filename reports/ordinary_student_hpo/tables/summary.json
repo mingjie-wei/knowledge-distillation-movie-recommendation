@@ -1,0 +1,30 @@
+{
+  "generated_utc": "2026-12-03T15:54:05Z",
+  "experiment_id": "hpo_v1_2026-12-03",
+  "n_training_runs": 51,
+  "runs_by_stage": {
+    "stage1": 40,
+    "stage2": 8,
+    "stage4": 3
+  },
+  "total_train_seconds": 2352.106258392334,
+  "total_wall_seconds": 2374.8972651958466,
+  "total_epochs": 2084,
+  "stage1": {
+    "n_suggestions": 45,
+    "n_unique_evaluated": 20,
+    "n_duplicates": 25,
+    "n_failed": 0,
+    "n_interrupted": 0
+  },
+  "importance": {
+    "dropout": 0.52679271425194,
+    "weight_decay": 0.24345623780991513,
+    "lr": 0.22975104793814502
+  },
+  "best_config": {
+    "lr": 0.0005,
+    "dropout": 0.2,
+    "weight_decay": 0.001
+  }
+}

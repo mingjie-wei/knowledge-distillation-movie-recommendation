@@ -1,0 +1,124 @@
+{
+  "schema": "ordinary_student_hpo/best_config/v1",
+  "experiment_id": "hpo_v1_2026-12-03",
+  "protocol_version": "ordinary_student_hpo/v1",
+  "fingerprint": "a334a9437c1a9df1f6cf3b136ed7fc44878418d3e3c6b2d2e7bcab0da619ebed",
+  "smoke": false,
+  "model": "student",
+  "architecture": {
+    "num_blocks": 1,
+    "hidden_size": 32,
+    "num_heads": 1,
+    "ffn_hidden_size": 32,
+    "activation": "relu",
+    "L": 50
+  },
+  "hyperparameters": {
+    "lr": 0.0005,
+    "dropout": 0.2,
+    "weight_decay": 0.001
+  },
+  "config_id": "lr0.0005_do0.2_wd0.001",
+  "is_baseline": false,
+  "training": {
+    "optimizer": "torch.optim.Adam (training/train.py)",
+    "batch_size": 128,
+    "max_epochs": 200,
+    "early_stopping": "validation NDCG@10, patience 20",
+    "lr_scheduler": null,
+    "loss": "bundle_loss (full-catalog cross-entropy, training/loss.py)",
+    "logit_adjust_tau": 0.0,
+    "device": "cpu"
+  },
+  "train_command": "python -m training.train --model student --L 50 --lr 0.0005 --dropout 0.2 --weight-decay 0.001 --batch-size 128 --epochs 200 --patience 20 --seed <seed>",
+  "selection": {
+    "rule": "Stage 1: Optuna TPE, 20 unique configs, objective mean best validation NDCG@10 over seeds [0, 4]. Stage 2: top 3 + baseline on seeds [5, 6]; highest mean NDCG@10, tie -> mean Recall@10.",
+    "stage2_mean_ndcg@10": 0.1357457978720509,
+    "stage2_mean_recall@10": 0.1406841485230972,
+    "stage1_mean_ndcg@10": 0.1358109150920875,
+    "stage1_rank": 3,
+    "shortlist": [
+      {
+        "config_id": "lr0.0005_do0.2_wd0",
+        "lr": 0.0005,
+        "dropout": 0.2,
+        "weight_decay": 0.0,
+        "stage1_rank": 1,
+        "stage1_mean_ndcg@10": 0.1369657622116632,
+        "stage2_mean_ndcg@10": 0.1324040372493794,
+        "stage2_mean_recall@10": 0.1392389886017654,
+        "shortlist_reason": "top 3 in stage 1"
+      },
+      {
+        "config_id": "lr0.0005_do0.2_wd1e-05",
+        "lr": 0.0005,
+        "dropout": 0.2,
+        "weight_decay": 1e-05,
+        "stage1_rank": 2,
+        "stage1_mean_ndcg@10": 0.1361107126648141,
+        "stage2_mean_ndcg@10": 0.1325608284573268,
+        "stage2_mean_recall@10": 0.1383109047109614,
+        "shortlist_reason": "top 3 in stage 1"
+      },
+      {
+        "config_id": "lr0.0005_do0.2_wd0.001",
+        "lr": 0.0005,
+        "dropout": 0.2,
+        "weight_decay": 0.001,
+        "stage1_rank": 3,
+        "stage1_mean_ndcg@10": 0.1358109150920875,
+        "stage2_mean_ndcg@10": 0.1357457978720509,
+        "stage2_mean_recall@10": 0.1406841485230972,
+        "shortlist_reason": "top 3 in stage 1"
+      },
+      {
+        "config_id": "lr0.0003_do0.2_wd0",
+        "lr": 0.0003,
+        "dropout": 0.2,
+        "weight_decay": 0.0,
+        "stage1_rank": 6,
+        "stage1_mean_ndcg@10": 0.1353336379300848,
+        "stage2_mean_ndcg@10": 0.135583881765991,
+        "stage2_mean_recall@10": 0.14177178781176,
+        "shortlist_reason": "baseline (added)"
+      }
+    ]
+  },
+  "seeds": {
+    "stage1": [
+      0,
+      4
+    ],
+    "stage2": [
+      5,
+      6
+    ],
+    "final": [
+      7,
+      8,
+      9
+    ]
+  },
+  "data": {
+    "files": {
+      "train_L50.npz": "378750621fd99fc373b354a111cb92a62cc120b8c73ed9475d5a420688ba67f5",
+      "validation_queries.npz": "deb6882f1931caab636e1dc0350499ebce1bd224c966e599a7e2bd8061f791a5",
+      "seen_index.npz": "74fa10c0f94df8d582ec57e6ab8827b352cf01da309c66d536c3e24b5092896e",
+      "catalog.csv": "8965132c76ab39823046be20099774d986231868a8091d76e33e9fdf6f9347eb"
+    },
+    "manifest_sha256": "735e699b6a01ff9ac96efed547a23e860c0db157b241a0f201bb18acf6e4684a",
+    "manifest_outputs_sha256": "c8a3d665a89076bdda8b6eb3234d5d9a60a527e0aa89aa66a3ae396b571f3c49"
+  },
+  "git": {
+    "commit": "4b0022da60341d37b2a8ac6892a2e52f60f9c902",
+    "branch": "feature/ordinary-student-validation",
+    "dirty": false
+  },
+  "experiment_created_git": {
+    "commit": "4b0022da60341d37b2a8ac6892a2e52f60f9c902",
+    "branch": "feature/ordinary-student-validation",
+    "dirty": false
+  },
+  "locked_utc": "2026-12-03T15:52:04Z",
+  "note_for_distilled_student": "Reuse lr, dropout, weight_decay, batch_size, max_epochs and patience unchanged; tune only the distillation alpha and temperature."
+}
