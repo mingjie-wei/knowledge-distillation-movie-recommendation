@@ -1,0 +1,3 @@
+model,n_seeds,ndcg_mean,ndcg_sd,recall_mean,recall_sd,lp_ndcg_mean,lp_micro_recall_mean,head_ndcg_mean,conditions
+"Enriched ordinary student (team, final)",3,0.14370852432222433,0.0007040065651592284,0.1560494798338811,0.0027950548395571026,0.004699240074146967,0.0047678275290215,0.18204774347704075,"GPU (T4), refactored code, five feature groups; features chosen on this validation split"
+"ID-only ordinary student (earlier HPO, final seeds)",3,0.13527714463292323,0.000862028573669196,0.13811921803296356,0.0006514333697806858,0.00019363231152760003,0.00041459369817573337,0.17348589328998607,"CPU (Apple M4), pre-refactor code, no added features; settings chosen on this validation split"

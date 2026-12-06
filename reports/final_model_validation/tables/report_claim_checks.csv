@@ -1,0 +1,49 @@
+section,claim,reported,recomputed,decimals,matches_at_reported_precision
+Abstract/Table 2,Popularity NDCG@10,0.0768,0.0768441291602397,4,True
+Abstract/Table 2,Popularity Recall@10,0.0603,0.0603308911818543,4,True
+Table 2,Teacher NDCG@10,0.1246,0.12458498734196898,4,True
+Table 2,Teacher Recall@10,0.1385,0.13853425968067926,4,True
+Table 2,Ordinary NDCG@10,0.1258,0.12580183282614835,4,True
+Table 2,Ordinary Recall@10,0.1401,0.14005102058751986,4,True
+Abstract/Table 2,Distilled NDCG@10,0.1295,0.1294705574671259,4,True
+Abstract/Table 2,Distilled Recall@10,0.146,0.1459765773166346,4,True
+Abstract/Table 2,Distilled NDCG SD,0.0028,0.0028467321793169452,4,True
+Abstract/Table 2,Distilled Recall SD,0.0029,0.0029171220697109127,4,True
+Table 2,Teacher NDCG SD,0.0025,0.0025238947942314203,4,True
+Table 2,Ordinary NDCG SD,0.0024,0.0023613245160171593,4,True
+Table 2 / §5.1,Ordinary Recall SD,0.0071,0.007098065332156582,4,True
+Table 2,Teacher Recall SD,0.0015,0.001506636625793113,4,True
+Abstract/§5.1/§6,KD vs ordinary NDCG relative %,2.9,2.9162728066510324,1,True
+Abstract/§5.1/§6,KD vs ordinary Recall relative %,4.2,4.23099860626277,1,True
+§5.1,KD vs teacher NDCG relative %,3.9,3.9214757968764724,1,True
+§5.1,KD vs teacher Recall relative %,5.4,5.372185662311879,1,True
+Table 2,Ordinary teacher overlap,0.5746,0.5745981830887491,4,True
+Table 2,KD teacher overlap,0.7483,0.7483228511530399,4,True
+Table 2,Ordinary overlap SD,0.0327,0.03266579948603757,4,True
+Table 2,KD overlap SD,0.0073,0.00733977204324416,4,True
+Abstract/§5.2,Parameter reduction %,78.0,77.6122873719581,0,True
+§5.2/Table 3,Teacher MACs (M),15.21,15.21216,2,True
+§5.2/Table 3,Student MACs (M),3.71,3.71344,2,True
+Table 3,Teacher median latency ms,2.9,2.903730000033041,2,True
+Table 3,Ordinary median latency ms,2.68,2.681288833305947,2,True
+Table 3,KD median latency ms,2.74,2.7380576666473644,2,True
+Table 3,Teacher p95 ms,3.78,3.783897416694042,2,True
+Table 3,Ordinary p95 ms,3.63,3.6268419999923185,2,True
+Table 3,KD p95 ms,3.77,3.771071450015977,2,True
+Table 3,Teacher train s,52.3,52.31986037890116,1,True
+Table 3,Ordinary train s,62.3,62.25848666826884,1,True
+Table 3,KD train s,79.9,79.89445630709331,1,True
+§5.2,KD minus ordinary train s,17.6,17.63596963882447,1,True
+Table 4,KD head NDCG,0.182,0.18202531961317658,4,True
+Table 4,Ordinary head NDCG,0.174,0.17400746387125057,4,True
+Table 4,Teacher head NDCG,0.1743,0.1743452088643271,4,True
+Table 4,KD less-popular NDCG,0.0055,0.005479135407139692,4,True
+Table 4,Ordinary less-popular NDCG,0.0058,0.005760174758159916,4,True
+Table 4,Teacher less-popular NDCG,0.0048,0.004752683125477729,4,True
+Table 4,KD less-popular micro recall,0.0077,0.007696613490064372,4,True
+Table 4,Ordinary less-popular micro recall,0.008,0.00797649034424853,4,True
+§5.4,KD less-popular hits per seed,18.3,18.333333333333332,1,True
+§5.4,Ordinary less-popular hits per seed,19.0,19.0,1,True
+§5.4,Teacher less-popular hits per seed,17.0,17.0,1,True
+§5.4,KD total hits per seed,645.0,645.0,0,True
+§5.4,Ordinary total hits per seed,645.0,645.3333333333334,0,True

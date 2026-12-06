@@ -1,0 +1,7 @@
+comparison,metric,n_seeds,between_seed_correlations,mean_between_seed_correlation,n_users_nonzero_in_any_seed,n_users_same_sign_all_seeds
+Distilled Student − Ordinary Student,ndcg@10,3,"{""7-8"": 0.1784, ""7-9"": 0.386, ""8-9"": 0.1352}",0.23316677524992446,496,101
+Distilled Student − Ordinary Student,recall@10,3,"{""7-8"": 0.1706, ""7-9"": 0.2916, ""8-9"": 0.2435}",0.2352092671305601,350,34
+Ordinary Student − Teacher,ndcg@10,3,"{""7-8"": 0.094, ""7-9"": 0.4848, ""8-9"": 0.1193}",0.23271338140077769,510,113
+Ordinary Student − Teacher,recall@10,3,"{""7-8"": 0.158, ""7-9"": 0.4101, ""8-9"": 0.1752}",0.24777895990434118,393,41
+Distilled Student − Teacher,ndcg@10,3,"{""7-8"": 0.1678, ""7-9"": 0.2661, ""8-9"": 0.2084}",0.21407094229983578,457,84
+Distilled Student − Teacher,recall@10,3,"{""7-8"": 0.2722, ""7-9"": 0.1454, ""8-9"": 0.2359}",0.2178508838737343,283,18

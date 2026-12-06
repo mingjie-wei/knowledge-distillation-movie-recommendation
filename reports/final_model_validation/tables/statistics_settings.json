@@ -1,0 +1,10 @@
+{
+  "n_resamples": 10000,
+  "rng_seed": 661,
+  "ci": "95% percentile bootstrap",
+  "tie_tolerance": 1e-12,
+  "primary": "Distilled \u2212 Ordinary Student, NDCG@10, user-clustered",
+  "secondary_adjustment": "Bonferroni over the 11 non-primary (comparison, metric) pairs",
+  "relative_improvement": "100 * (mean_a / mean_b - 1), same resampling scheme as the difference",
+  "test_use": "characterisation of an evaluation the team already ran; not used for selection"
+}

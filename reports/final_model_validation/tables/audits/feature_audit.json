@@ -1,0 +1,121 @@
+{
+  "splits": {
+    "train": {
+      "rows": 10532,
+      "positions": 412343,
+      "timestamp_mismatch": 0,
+      "hour_mismatch": 0,
+      "not_positive": 0,
+      "not_before_target": 0,
+      "hour_not_complete_before_target": 0,
+      "target_item_in_history": 0,
+      "mismatches": {
+        "rating_strength": 0,
+        "hour_recency": 0,
+        "previous_hour_gap": 0,
+        "hour_membership": 0,
+        "age": 0,
+        "occupation": 0,
+        "gender": 0,
+        "zip": 0,
+        "history_ids": 0
+      },
+      "users_without_training_examples": 0,
+      "profile_unknown_codes": {
+        "age": 0,
+        "occupation": 0,
+        "gender": 0,
+        "zip": 0
+      },
+      "zip_rare_code": 9272
+    },
+    "val": {
+      "rows": 481,
+      "positions": 21717,
+      "timestamp_mismatch": 0,
+      "hour_mismatch": 0,
+      "not_positive": 0,
+      "not_before_target": 0,
+      "hour_not_complete_before_target": 0,
+      "target_item_in_history": 0,
+      "mismatches": {
+        "rating_strength": 0,
+        "hour_recency": 0,
+        "previous_hour_gap": 0,
+        "hour_membership": 0,
+        "age": 0,
+        "occupation": 0,
+        "gender": 0,
+        "zip": 0,
+        "history_ids": 0
+      },
+      "users_without_training_examples": 43,
+      "profile_unknown_codes": {
+        "age": 0,
+        "occupation": 0,
+        "gender": 0,
+        "zip": 25
+      },
+      "zip_rare_code": 401
+    },
+    "test": {
+      "rows": 954,
+      "positions": 42501,
+      "timestamp_mismatch": 0,
+      "hour_mismatch": 0,
+      "not_positive": 0,
+      "not_before_target": 0,
+      "hour_not_complete_before_target": 0,
+      "target_item_in_history": 0,
+      "mismatches": {
+        "rating_strength": 0,
+        "hour_recency": 0,
+        "previous_hour_gap": 0,
+        "hour_membership": 0,
+        "age": 0,
+        "occupation": 0,
+        "gender": 0,
+        "zip": 0,
+        "history_ids": 0
+      },
+      "users_without_training_examples": 125,
+      "profile_unknown_codes": {
+        "age": 0,
+        "occupation": 0,
+        "gender": 0,
+        "zip": 60
+      },
+      "zip_rare_code": 759
+    }
+  },
+  "profile_fit": {
+    "fit_users": 3572,
+    "known_zip_categories": 61,
+    "rare_zip_values": 2326
+  },
+  "catalog_fit": {
+    "catalog_items": 3469,
+    "genres_match": true,
+    "year_mean_abs_diff": 0.0,
+    "year_std_abs_diff": 2.877698079828406e-13,
+    "missing_years": 0,
+    "vocabulary_match": true,
+    "catalog_titles_match_movies_dat": true,
+    "max_release_year": 2000,
+    "train_end_hour_utc": "2000-12-02 14:00:00"
+  },
+  "profile_fit_population": {
+    "users_with_training_examples": 3572,
+    "schema_gender_values": [
+      "F",
+      "M"
+    ],
+    "schema_zip_known": 61,
+    "schema_zip_rare": 2326
+  },
+  "summary": {
+    "total_feature_mismatches": 0,
+    "total_leakage_violations": 0,
+    "passed": true
+  }
+}

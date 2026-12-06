@@ -1,0 +1,419 @@
+{
+  "checks": [
+    {
+      "check": "teacher: seed groups disjoint",
+      "passed": true,
+      "detail": "{\"tune\": [0], \"confirm\": [1, 2], \"final\": [7, 8, 9]}"
+    },
+    {
+      "check": "teacher: final seeds 7, 8, 9",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher: config file in repo equals config used",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 7: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 7: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 7: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 7: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 7: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 8: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 8: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 8: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 8: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 8: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 9: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 9: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 9: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 9: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "teacher seed 9: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student: seed groups disjoint",
+      "passed": true,
+      "detail": "{\"tune\": [0], \"confirm\": [1, 2], \"final\": [7, 8, 9]}"
+    },
+    {
+      "check": "student: final seeds 7, 8, 9",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student: config file in repo equals config used",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 7: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 7: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 7: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 7: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 7: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 8: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 8: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 8: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 8: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 8: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 9: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 9: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 9: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 9: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "student seed 9: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd: seed groups disjoint",
+      "passed": true,
+      "detail": "{\"tune\": [0], \"confirm\": [1, 2], \"final\": [7, 8, 9]}"
+    },
+    {
+      "check": "kd: final seeds 7, 8, 9",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd: config file in repo equals config used",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 7: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 7: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 7: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 7: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 7: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 8: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 8: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 8: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 8: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 8: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 9: checkpoint hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 9: recipe equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 9: stored model spec equals lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 9: stored seed / epoch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "kd seed 9: stored validation metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "KD model spec equals ordinary student",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "KD optimizer equals ordinary student",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "KD fixed training settings equal ordinary student",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "KD trained against current teacher lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "KD trained against current student lock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every KD run has a locked-teacher run with the same seed",
+      "passed": true,
+      "detail": "KD seeds [0, 1, 2, 7, 8, 9]"
+    },
+    {
+      "check": "same code hash for all roles",
+      "passed": true,
+      "detail": "{\"teacher\": \"cd385b8b435f7dd1\", \"student\": \"cd385b8b435f7dd1\", \"kd\": \"cd385b8b435f7dd1\"}"
+    },
+    {
+      "check": "code hash equals this checkout",
+      "passed": true,
+      "detail": "run cd385b8b435f7dd1 vs checkout cd385b8b435f7dd1"
+    },
+    {
+      "check": "parameter counts",
+      "passed": true,
+      "detail": "{\"teacher\": [688056], \"student\": [154040], \"kd\": [154040]}"
+    },
+    {
+      "check": "test outputs written after every lock and final run",
+      "passed": true,
+      "detail": "last lock/final 2026-12-06T03:07:37.783Z; first test artifact 2026-12-06T03:20:53.577Z"
+    }
+  ],
+  "all_passed": true,
+  "runs": [
+    {
+      "role": "teacher",
+      "seed": 7,
+      "best_epoch": 6,
+      "epochs_run": 26,
+      "val_ndcg": 0.14197799778611186,
+      "val_recall": 0.16028840407412015,
+      "parameters": 688056,
+      "checkpoint_sha256": "0a765d50a63b3ba18f189dc81b6f5fe78ce7a72717c08287753348026250cb19"
+    },
+    {
+      "role": "teacher",
+      "seed": 8,
+      "best_epoch": 8,
+      "epochs_run": 28,
+      "val_ndcg": 0.14437324379529348,
+      "val_recall": 0.16504021150226722,
+      "parameters": 688056,
+      "checkpoint_sha256": "282e34ba2fafd21f6467d9d350c5cb7ed3b7ecad1a9f017df4df33bde420be11"
+    },
+    {
+      "role": "teacher",
+      "seed": 9,
+      "best_epoch": 6,
+      "epochs_run": 26,
+      "val_ndcg": 0.14234611902380448,
+      "val_recall": 0.16411022340195483,
+      "parameters": 688056,
+      "checkpoint_sha256": "f11584ea2b36c20c62b577f5a5e863d844f073936fa016c69019e0947329cd6d"
+    },
+    {
+      "role": "student",
+      "seed": 7,
+      "best_epoch": 18,
+      "epochs_run": 38,
+      "val_ndcg": 0.1432127324422315,
+      "val_recall": 0.1582031987851387,
+      "parameters": 154040,
+      "checkpoint_sha256": "41f4284e60bb4b9c6ec2096888679fe8ee49f5cd63721cacec7bbd09bce73a9c"
+    },
+    {
+      "role": "student",
+      "seed": 8,
+      "best_epoch": 9,
+      "epochs_run": 29,
+      "val_ndcg": 0.1433985062432294,
+      "val_recall": 0.15289092572037263,
+      "parameters": 154040,
+      "checkpoint_sha256": "be30407197681bf7f454171bcb34d357439a29eb4b40bfffe024c5ed595ff070"
+    },
+    {
+      "role": "student",
+      "seed": 9,
+      "best_epoch": 16,
+      "epochs_run": 36,
+      "val_ndcg": 0.14451433428121227,
+      "val_recall": 0.15705431499613215,
+      "parameters": 154040,
+      "checkpoint_sha256": "601f7f99cdd7959f4b9f08c229d6953e7fb30f6b4775fae6cb8c87a63f7e102d"
+    },
+    {
+      "role": "kd",
+      "seed": 7,
+      "best_epoch": 17,
+      "epochs_run": 37,
+      "val_ndcg": 0.15066563295064855,
+      "val_recall": 0.17040633535697874,
+      "parameters": 154040,
+      "checkpoint_sha256": "0c976a1d4a98e51e5557efb1912f1c5909d97fc31535025db02ed8c08cf0f8a7"
+    },
+    {
+      "role": "kd",
+      "seed": 8,
+      "best_epoch": 9,
+      "epochs_run": 29,
+      "val_ndcg": 0.15251678533394633,
+      "val_recall": 0.17398758718969617,
+      "parameters": 154040,
+      "checkpoint_sha256": "a483c3a6c31fb82cbd1190ac0085c4cee976fb79a6c93721af69c5a0ee903273"
+    },
+    {
+      "role": "kd",
+      "seed": 9,
+      "best_epoch": 24,
+      "epochs_run": 44,
+      "val_ndcg": 0.154235715849318,
+      "val_recall": 0.1761062025762948,
+      "parameters": 154040,
+      "checkpoint_sha256": "1635e106d9fd2239bac237c243e45934a22b386a8ab4ec2629005e522e56ad7a"
+    }
+  ],
+  "parameter_reduction": 0.776122873719581,
+  "mac_reduction": 0.7558900248222474
+}
