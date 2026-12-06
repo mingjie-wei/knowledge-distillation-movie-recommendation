@@ -15,7 +15,7 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from experiments.final_validation import audit_features, final_statistics, verify_artifacts
+from experiments.final_validation import audit_features, final_statistics, report_v2_tables, verify_artifacts
 from src.feature import interaction_context, pipeline
 from src.training import tuning
 from src.training.loss import HIDDEN_SCORE, bundle_loss, distillation_loss
@@ -230,3 +230,34 @@ def test_artifact_verifier_hash_helpers_match_tuning(prepared, tmp_path):  # noq
     recorded = json.loads((tmp_path / "student/protocol.json").read_text())["code_sha256"]
     repo = Path(tuning.__file__).resolve().parents[2]
     assert verify_artifacts.code_hash(repo) == recorded
+
+
+# --------------------------------------------------------------------------- report v2
+V1_SHA256 = {
+    "latex/figures/learning_curves.png": "866a084cfeb50c2904c5e12fbddfc7ba57d2a1bb7ba05b8e001d08c8b51e89d3",
+    "latex/ig_table.tex": "19c506e14347004889633e1937759204b30224ebdc89a8c9c17164b1235229b8",
+    "latex/main.tex": "ca08fccc7b905241e4616300be1374b8daf0776eed788116e38be561f9908cf4",
+    "latex/neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
+    "latex/README.txt": "01d18ea1d30e79766c0856b773a3a3dce3f864ad1e6cd7c8c83f9b9e95996eb6",
+    "latex/references.bib": "4658dc4902e3326f81cbd3cc07297cd622dc34a4a72cb485b85304256b9ad329",
+    "latex/supplementary.tex": "ac9f8d480eef97c9912b3989e64e20d00e753589f42e6a0cc489809e8d77ecdb",
+    "latex/test_seeds.tex": "413b0404b5a82671dd7defcf6f20dd38e7b2d0fc8b0c2ae40c265346edae3e53",
+    "recommender_distillation_report.pdf": "dc3ee318f9fcd91fbc438a4e505b7c025befe6a62f3182cb71a0792337bfd537",
+    "recommender_distillation_supplementary.pdf": "cb93b4afb11e2f5762e757bb7bf5722a4071830648405fc727e3d8194356f0af",
+}
+
+
+def test_original_v1_report_is_unchanged():
+    import hashlib
+
+    v1 = report_v2_tables.REPO / "reports" / "project_report" / "v1"
+    found = {str(p.relative_to(v1)): hashlib.sha256(p.read_bytes()).hexdigest()
+             for p in v1.rglob("*") if p.is_file() and not p.name.startswith(".")}
+    assert found == V1_SHA256
+
+
+def test_v2_supplement_tables_regenerate_from_validation_outputs(tmp_path):
+    report_v2_tables.main(tmp_path)
+    for name in report_v2_tables.GENERATED:
+        assert (tmp_path / name).read_text() == (report_v2_tables.OUT / name).read_text(), name
+

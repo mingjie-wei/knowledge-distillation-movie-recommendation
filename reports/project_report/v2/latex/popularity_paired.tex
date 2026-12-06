@@ -1,0 +1,13 @@
+\begin{table}[ht]\centering\small
+\caption{Paired popularity-group differences on test (seed-averaged, users resampled, 95\% intervals). Group metrics average over users with targets in the group ($n$). These are secondary, unadjusted comparisons.}\label{tab:poppaired}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrcrc@{}}\toprule
+& & \multicolumn{2}{c}{Distilled $-$ ordinary} & \multicolumn{2}{c}{Distilled $-$ teacher}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Quantity & $n$ & Diff. & 95\% CI & Diff. & 95\% CI\\\midrule
+Head NDCG@10 & 776 & $+0.0080$ & $[+0.0016, +0.0145]$ & $+0.0077$ & $[+0.0024, +0.0131]$\\
+Head Recall@10 & 776 & $+0.0117$ & $[+0.0012, +0.0229]$ & $+0.0106$ & $[+0.0028, +0.0190]$\\
+Less-popular NDCG@10 & 670 & $-0.0003$ & $[-0.0021, +0.0016]$ & $+0.0007$ & $[-0.0003, +0.0019]$\\
+Less-popular Recall@10 & 670 & $-0.0007$ & $[-0.0053, +0.0041]$ & $+0.0026$ & $[-0.0002, +0.0061]$\\
+Less-popular share of top-10 (pp) & 954 & $-0.85$ & $[-1.22, -0.49]$ & $+1.62$ & $[+1.31, +1.94]$\\
+\bottomrule\end{tabular}\end{table}
