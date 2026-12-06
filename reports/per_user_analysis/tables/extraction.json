@@ -1,0 +1,264 @@
+{
+  "split": "val",
+  "L": 50,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "k": 10,
+  "config": {
+    "teacher_model": "teacher_large",
+    "teacher_lr": 0.0003,
+    "teacher_dropout": 0.2,
+    "best_alpha": 0.7,
+    "best_temp": 2.0,
+    "student_lr": 0.0003,
+    "student_dropout": 0.2
+  },
+  "num_users": 481,
+  "catalog_size": 3469,
+  "checkpoints": {
+    "0": {
+      "teacher": {
+        "file": "teacher_large_L50_seed0.pt",
+        "sha256": "dc66d9ad506832c31843422275a96c38350254ce1b5dc2210cf564989ddaa75e"
+      },
+      "ordinary": {
+        "file": "student_L50_seed0.pt",
+        "sha256": "a1cd657a1dfa1749e04f3d20002031c697f9aaa60481ad37d502b958452836d0"
+      },
+      "distilled": {
+        "file": "distilled_student_L50_seed0_a0.7_T2.pt",
+        "sha256": "9d2e47664a8aaf4f423c5a512ae03a5cce29abf60edca86d8f14d0325bc9ddf4"
+      }
+    },
+    "1": {
+      "teacher": {
+        "file": "teacher_large_L50_seed1.pt",
+        "sha256": "ba88cfecf4811e73c6a4db12c8e379df6840ca93c297e2eaa3414e2b3e6f8230"
+      },
+      "ordinary": {
+        "file": "student_L50_seed1.pt",
+        "sha256": "405245942c02089352e99dcd340997c47a6afc74f7fe1f91ee0fb387a2b6febf"
+      },
+      "distilled": {
+        "file": "distilled_student_L50_seed1_a0.7_T2.pt",
+        "sha256": "6e3a01a9e6fdb58d2454d65e9793cfb8ead78d8abe54f9793f6c2f32a463348d"
+      }
+    },
+    "2": {
+      "teacher": {
+        "file": "teacher_large_L50_seed2.pt",
+        "sha256": "f1eddcfe5dfae8c8bfa120144678a53ed0244996cd067473fb554b7527fe9eab"
+      },
+      "ordinary": {
+        "file": "student_L50_seed2.pt",
+        "sha256": "559dec13f55946ede73d7c6d1bc272dc32f4ded467c26e446e31231c04dee3c4"
+      },
+      "distilled": {
+        "file": "distilled_student_L50_seed2_a0.7_T2.pt",
+        "sha256": "3abb1c19053673a44fdea048b8f8806264866fdb7e006d2db227d91a1b0706f1"
+      }
+    }
+  },
+  "reference_reports_checked": [
+    0,
+    1,
+    2
+  ],
+  "verification": [
+    {
+      "seed": 0,
+      "model": "distilled",
+      "checkpoint": "distilled_student_L50_seed0_a0.7_T2.pt",
+      "per_user_mean_ndcg@10": 0.13796386515895587,
+      "per_user_mean_recall@10": 0.1418856157369812,
+      "official_ndcg@10": 0.13796386515895587,
+      "official_recall@10": 0.1418856157369812,
+      "head_hits": 363,
+      "official_head_hits": 363,
+      "less_popular_hits": 0,
+      "official_less_popular_hits": 0,
+      "reference_ndcg@10": 0.13796386515895587,
+      "reference_recall@10": 0.1418856157369812,
+      "match": true
+    },
+    {
+      "seed": 0,
+      "model": "ordinary",
+      "checkpoint": "student_L50_seed0.pt",
+      "per_user_mean_ndcg@10": 0.13677749274917328,
+      "per_user_mean_recall@10": 0.13873174554836673,
+      "official_ndcg@10": 0.13677749274917328,
+      "official_recall@10": 0.13873174554836673,
+      "head_hits": 358,
+      "official_head_hits": 358,
+      "less_popular_hits": 0,
+      "official_less_popular_hits": 0,
+      "reference_ndcg@10": 0.13677749274917328,
+      "reference_recall@10": 0.13873174554836673,
+      "match": true
+    },
+    {
+      "seed": 0,
+      "model": "popularity",
+      "checkpoint": "popularity",
+      "per_user_mean_ndcg@10": 0.0790891979388974,
+      "per_user_mean_recall@10": 0.05639259328547144,
+      "official_ndcg@10": 0.0790891979388974,
+      "official_recall@10": 0.05639259328547144,
+      "head_hits": 306,
+      "official_head_hits": 306,
+      "less_popular_hits": 0,
+      "official_less_popular_hits": 0,
+      "reference_ndcg@10": 0.0790891979388974,
+      "reference_recall@10": 0.05639259328547144,
+      "match": true
+    },
+    {
+      "seed": 0,
+      "model": "teacher",
+      "checkpoint": "teacher_large_L50_seed0.pt",
+      "per_user_mean_ndcg@10": 0.1336211454942368,
+      "per_user_mean_recall@10": 0.13050469765398956,
+      "official_ndcg@10": 0.1336211454942368,
+      "official_recall@10": 0.13050469765398956,
+      "head_hits": 345,
+      "official_head_hits": 345,
+      "less_popular_hits": 6,
+      "official_less_popular_hits": 6,
+      "reference_ndcg@10": 0.1336211454942368,
+      "reference_recall@10": 0.13050469765398956,
+      "match": true
+    },
+    {
+      "seed": 1,
+      "model": "distilled",
+      "checkpoint": "distilled_student_L50_seed1_a0.7_T2.pt",
+      "per_user_mean_ndcg@10": 0.1344209600481608,
+      "per_user_mean_recall@10": 0.14071983975396027,
+      "official_ndcg@10": 0.1344209600481608,
+      "official_recall@10": 0.14071983975396027,
+      "head_hits": 366,
+      "official_head_hits": 366,
+      "less_popular_hits": 1,
+      "official_less_popular_hits": 1,
+      "reference_ndcg@10": 0.1344209600481608,
+      "reference_recall@10": 0.14071983975396027,
+      "match": true
+    },
+    {
+      "seed": 1,
+      "model": "ordinary",
+      "checkpoint": "student_L50_seed1.pt",
+      "per_user_mean_ndcg@10": 0.1331369540342198,
+      "per_user_mean_recall@10": 0.13173085999262735,
+      "official_ndcg@10": 0.1331369540342198,
+      "official_recall@10": 0.13173085999262735,
+      "head_hits": 375,
+      "official_head_hits": 375,
+      "less_popular_hits": 2,
+      "official_less_popular_hits": 2,
+      "reference_ndcg@10": 0.1331369540342198,
+      "reference_recall@10": 0.13173085999262735,
+      "match": true
+    },
+    {
+      "seed": 1,
+      "model": "popularity",
+      "checkpoint": "popularity",
+      "per_user_mean_ndcg@10": 0.0790891979388974,
+      "per_user_mean_recall@10": 0.05639259328547144,
+      "official_ndcg@10": 0.0790891979388974,
+      "official_recall@10": 0.05639259328547144,
+      "head_hits": 306,
+      "official_head_hits": 306,
+      "less_popular_hits": 0,
+      "official_less_popular_hits": 0,
+      "reference_ndcg@10": 0.0790891979388974,
+      "reference_recall@10": 0.05639259328547144,
+      "match": true
+    },
+    {
+      "seed": 1,
+      "model": "teacher",
+      "checkpoint": "teacher_large_L50_seed1.pt",
+      "per_user_mean_ndcg@10": 0.12474073810962288,
+      "per_user_mean_recall@10": 0.12951382440451442,
+      "official_ndcg@10": 0.12474073810962288,
+      "official_recall@10": 0.12951382440451442,
+      "head_hits": 346,
+      "official_head_hits": 346,
+      "less_popular_hits": 5,
+      "official_less_popular_hits": 5,
+      "reference_ndcg@10": 0.12474073810962288,
+      "reference_recall@10": 0.12951382440451442,
+      "match": true
+    },
+    {
+      "seed": 2,
+      "model": "distilled",
+      "checkpoint": "distilled_student_L50_seed2_a0.7_T2.pt",
+      "per_user_mean_ndcg@10": 0.1354907355208883,
+      "per_user_mean_recall@10": 0.13995569000980063,
+      "official_ndcg@10": 0.1354907355208883,
+      "official_recall@10": 0.13995569000980063,
+      "head_hits": 364,
+      "official_head_hits": 364,
+      "less_popular_hits": 0,
+      "official_less_popular_hits": 0,
+      "reference_ndcg@10": 0.1354907355208883,
+      "reference_recall@10": 0.13995569000980063,
+      "match": true
+    },
+    {
+      "seed": 2,
+      "model": "ordinary",
+      "checkpoint": "student_L50_seed2.pt",
+      "per_user_mean_ndcg@10": 0.13570176666742056,
+      "per_user_mean_recall@10": 0.1400086917212184,
+      "official_ndcg@10": 0.13570176666742056,
+      "official_recall@10": 0.1400086917212184,
+      "head_hits": 368,
+      "official_head_hits": 368,
+      "less_popular_hits": 0,
+      "official_less_popular_hits": 0,
+      "reference_ndcg@10": 0.13570176666742056,
+      "reference_recall@10": 0.1400086917212184,
+      "match": true
+    },
+    {
+      "seed": 2,
+      "model": "popularity",
+      "checkpoint": "popularity",
+      "per_user_mean_ndcg@10": 0.0790891979388974,
+      "per_user_mean_recall@10": 0.05639259328547144,
+      "official_ndcg@10": 0.0790891979388974,
+      "official_recall@10": 0.05639259328547144,
+      "head_hits": 306,
+      "official_head_hits": 306,
+      "less_popular_hits": 0,
+      "official_less_popular_hits": 0,
+      "reference_ndcg@10": 0.0790891979388974,
+      "reference_recall@10": 0.05639259328547144,
+      "match": true
+    },
+    {
+      "seed": 2,
+      "model": "teacher",
+      "checkpoint": "teacher_large_L50_seed2.pt",
+      "per_user_mean_ndcg@10": 0.13908383641712768,
+      "per_user_mean_recall@10": 0.14100439148364,
+      "official_ndcg@10": 0.13908383641712768,
+      "official_recall@10": 0.14100439148364,
+      "head_hits": 350,
+      "official_head_hits": 350,
+      "less_popular_hits": 1,
+      "official_less_popular_hits": 1,
+      "reference_ndcg@10": 0.13908383641712768,
+      "reference_recall@10": 0.14100439148364,
+      "match": true
+    }
+  ]
+}

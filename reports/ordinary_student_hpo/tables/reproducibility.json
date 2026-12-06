@@ -1,0 +1,131 @@
+{
+  "experiment_id": "hpo_v1_2026-12-03",
+  "created_utc": "2026-12-03T15:14:24Z",
+  "fingerprint": "a334a9437c1a9df1f6cf3b136ed7fc44878418d3e3c6b2d2e7bcab0da619ebed",
+  "device": "cpu",
+  "git_at_start": {
+    "commit": "4b0022da60341d37b2a8ac6892a2e52f60f9c902",
+    "branch": "feature/ordinary-student-validation",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.12.11",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 10,
+    "torch": "2.13.0",
+    "numpy": "2.2.6",
+    "pandas": "3.0.2",
+    "optuna": "4.8.0",
+    "torch_num_threads": 4,
+    "device": "cpu"
+  },
+  "data": {
+    "files": {
+      "train_L50.npz": "378750621fd99fc373b354a111cb92a62cc120b8c73ed9475d5a420688ba67f5",
+      "validation_queries.npz": "deb6882f1931caab636e1dc0350499ebce1bd224c966e599a7e2bd8061f791a5",
+      "seen_index.npz": "74fa10c0f94df8d582ec57e6ab8827b352cf01da309c66d536c3e24b5092896e",
+      "catalog.csv": "8965132c76ab39823046be20099774d986231868a8091d76e33e9fdf6f9347eb"
+    },
+    "manifest_sha256": "735e699b6a01ff9ac96efed547a23e860c0db157b241a0f201bb18acf6e4684a",
+    "manifest_outputs_sha256": "c8a3d665a89076bdda8b6eb3234d5d9a60a527e0aa89aa66a3ae396b571f3c49"
+  },
+  "protocol": {
+    "protocol_version": "ordinary_student_hpo/v1",
+    "description": "Ordinary Student hyperparameter optimisation: Optuna TPE over learning rate, dropout and weight decay; validation split only.",
+    "model": "student",
+    "fixed": {
+      "L": 50,
+      "num_blocks": 1,
+      "hidden_size": 32,
+      "num_heads": 1,
+      "ffn_hidden_size": 32,
+      "activation": "relu",
+      "optimizer": "adam",
+      "batch_size": 128,
+      "max_epochs": 200,
+      "patience": 20,
+      "lr_scheduler": null,
+      "loss": "bundle_loss (full-catalog cross-entropy, training/loss.py)",
+      "logit_adjust_tau": 0.0,
+      "selection_metric": "ndcg@10",
+      "secondary_metric": "recall@10"
+    },
+    "search_space": {
+      "lr": [
+        0.0001,
+        0.0003,
+        0.0005,
+        0.001
+      ],
+      "dropout": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ],
+      "weight_decay": [
+        0.0,
+        1e-05,
+        0.0001,
+        0.0005,
+        0.001
+      ]
+    },
+    "baseline": {
+      "lr": 0.0003,
+      "dropout": 0.2,
+      "weight_decay": 0.0
+    },
+    "stage1": {
+      "seeds": [
+        0,
+        4
+      ],
+      "n_unique_configs": 20,
+      "n_startup_trials": 10,
+      "sampler": "optuna.samplers.TPESampler (independent, default kernels)",
+      "sampler_seed": 661,
+      "max_suggestions": 300
+    },
+    "stage2": {
+      "seeds": [
+        5,
+        6
+      ],
+      "top_k": 3,
+      "include_baseline": true
+    },
+    "stage4": {
+      "seeds": [
+        7,
+        8,
+        9
+      ]
+    }
+  },
+  "invocations": [
+    {
+      "time_utc": "2026-12-03T15:14:25Z",
+      "command": [
+        "all",
+        "--experiment-dir",
+        "<path>",
+        "--data-dir",
+        "<path>",
+        "--device",
+        "cpu",
+        "--protect",
+        "<path>"
+      ],
+      "git": {
+        "commit": "4b0022da60341d37b2a8ac6892a2e52f60f9c902",
+        "branch": "feature/ordinary-student-validation",
+        "dirty": false
+      }
+    }
+  ],
+  "note": "Local paths removed. Checkpoints, per-epoch logs per run and the copied data live in the experiment folder, not in git."
+}

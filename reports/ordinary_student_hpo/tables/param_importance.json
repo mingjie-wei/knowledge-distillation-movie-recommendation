@@ -1,0 +1,10 @@
+{
+  "method": "fANOVA (optuna FanovaImportanceEvaluator), unique stage-1 configurations",
+  "n_configurations": 20,
+  "importance": {
+    "dropout": 0.52679271425194,
+    "weight_decay": 0.24345623780991513,
+    "lr": 0.22975104793814502
+  },
+  "caveat": "exploratory: estimated from few configurations on one validation set"
+}

@@ -5,3 +5,5 @@ pytest>=7.0   # tests only
 torch>=2.0    # training and evaluation
 
 matplotlib>=3.7  # analysis notebook
+
+optuna>=3,<5  # shared model tuning

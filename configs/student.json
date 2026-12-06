@@ -1,0 +1,54 @@
+{
+  "threads": 4,
+  "fixed": {
+    "epochs": 200,
+    "patience": 20,
+    "batch_size": 128
+  },
+  "seeds": {
+    "tune": [
+      0
+    ],
+    "confirm": [
+      1,
+      2
+    ],
+    "final": [
+      7,
+      8,
+      9
+    ]
+  },
+  "shortlist": 2,
+  "trials": 8,
+  "sampler": "tpe",
+  "baseline": {
+    "lr": 0.0005,
+    "dropout": 0.2,
+    "weight_decay": 0.001
+  },
+  "search_space": {
+    "lr": [
+      0.0003,
+      0.0005,
+      0.001
+    ],
+    "dropout": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "weight_decay": [
+      0,
+      0.001
+    ]
+  },
+  "role": "student",
+  "architectures": [
+    {
+      "hidden_size": 32,
+      "num_blocks": 1,
+      "num_heads": 1
+    }
+  ]
+}
