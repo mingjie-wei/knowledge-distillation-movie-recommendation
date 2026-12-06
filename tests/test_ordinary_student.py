@@ -1,6 +1,6 @@
 """Validation tests for the Ordinary Student (1 block, 32 features, hard targets only).
 
-Every test exercises production code (training/, evaluation/, src/) on tiny synthetic data
+Every test exercises production code (src/training/, src/evaluation/, src/) on tiny synthetic data
 built with the real preprocessing pipeline and writers. Nothing here downloads MovieLens,
 needs a saved checkpoint, or trains for more than a few CPU steps.
 
@@ -18,15 +18,15 @@ import pytest
 import torch
 
 from conftest import at, frame
-from src.dataset import save_queries, save_training
-from src.preprocessing import Config, run_pipeline
-from evaluation.metrics import compute_ranking_metrics, get_topk_predictions
-from training import train as train_module
-from training.data import TrainingData, make_train_loader
-from training.loss import bundle_loss, distillation_loss
-from training.model import PAD_SCORE, SASRec, STUDENT_CONFIG, count_parameters
-from training.train import hard_loss, load_model, save_model, set_seed
-from training.validation_metric import ValidationSet, evaluate
+from src.data.dataset import save_queries, save_training
+from src.data.preprocessing import Config, run_pipeline
+from src.evaluation.metrics import compute_ranking_metrics, get_topk_predictions
+from src.training import train as train_module
+from src.training.data import TrainingData, make_train_loader
+from src.training.loss import bundle_loss, distillation_loss
+from src.training.model import PAD_SCORE, SASRec, STUDENT_CONFIG, count_parameters
+from src.training.train import hard_loss, load_model, save_model, set_seed
+from src.training.validation_metric import ValidationSet, evaluate
 
 N_ITEMS = 20  # synthetic catalog size (movies 1..20 map to item IDs 1..20)
 
@@ -70,7 +70,7 @@ def _example_index(data: TrainingData, user_id: int, hour: int) -> int:
 
 
 def _query_index(val: ValidationSet, processed, user_id: int) -> int:
-    from src.dataset import load_queries
+    from src.data.dataset import load_queries
     q = load_queries(processed, "validation")
     return int(np.flatnonzero(q.data["user_id"] == user_id)[0])
 
@@ -81,7 +81,7 @@ def _student(num_items=N_ITEMS, max_len=50, dropout=0.2, seed=0) -> SASRec:
 
 
 def _run_main(argv, processed, monkeypatch):
-    """Run training.train.main() up to the train() call and capture what it would train."""
+    """Run src.training.train.main() up to the train() call and capture what it would train."""
     captured = {}
     monkeypatch.setattr(train_module, "TrainingData", lambda L: TrainingData(processed, L=L))
     monkeypatch.setattr(train_module, "ValidationSet", lambda L: ValidationSet(processed, L=L))
@@ -377,7 +377,7 @@ def test_recall_and_ndcg_match_hand_computation():
     assert ndcg_a == pytest.approx(0.919721, abs=1e-6)
     assert ndcg_b == pytest.approx(0.202483, abs=1e-6)
 
-    # Production model-selection metric (training/validation_metric.py).
+    # Production model-selection metric (src/training/validation_metric.py).
     val = ValidationSet.__new__(ValidationSet)
     val.num_queries, val.catalog_size, val.L = 3, n, 1
     val.histories = torch.arange(3).reshape(3, 1)       # carries the query index to score_fn
@@ -390,7 +390,7 @@ def test_recall_and_ndcg_match_hand_computation():
     assert selection["recall@10"] == pytest.approx(expected_recall, abs=1e-9)
     assert selection["ndcg@10"] == pytest.approx(expected_ndcg, abs=1e-9)
 
-    # Production final-report metric (evaluation/metrics.py).
+    # Production final-report metric (src/evaluation/metrics.py).
     targets = np.array([b + [0] * (max_t - len(b)) for b in bundles])
     topk = np.array([rank_a, rank_b, rank_c])
     final = compute_ranking_metrics(topk, targets, targets > 0, k=10)
@@ -460,7 +460,7 @@ def test_same_seed_reproduces_cpu_training(processed, tmp_path):
 
 
 @pytest.mark.xfail(strict=True, reason=(
-    "Known gap (reports/ordinary_student_validation.md, finding M-2): train.py saves dropout "
+    "Known checkpoint-metadata gap: train.py saves dropout "
     "inside model_kwargs but not lr / weight_decay / batch_size / patience, so a copied "
     "checkpoint cannot show which optimiser settings produced it."))
 def test_checkpoint_records_optimizer_settings(processed, tmp_path):

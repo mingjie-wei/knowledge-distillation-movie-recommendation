@@ -2,7 +2,7 @@
 
 Synthetic, deterministic and CPU-only: a small MovieLens-like ratings table goes through the
 real preprocessing pipeline and writers; tiny real SASRec checkpoints are saved with the
-team's naming rule; the team's own evaluation/run_eval.py produces the reference reports.
+team's naming rule; the team's own src/evaluation/run_eval.py produces the reference reports.
 """
 from __future__ import annotations
 
@@ -16,16 +16,16 @@ import pytest
 import torch
 
 from conftest import at, frame
-from evaluation import case_studies as cs
-from evaluation import per_user_analysis as pua
-from evaluation import statistical_analysis as sa
-from evaluation.metrics import compute_ranking_metrics, get_topk_predictions
-from evaluation.reports import selected_checkpoints
-from src.dataset import save_queries, save_training
-from src.preprocessing import Config, run_pipeline
-from training.model import SASRec
-from training.train import load_model, save_model
-from training.validation_metric import ValidationSet, evaluate, popularity_score_fn
+from src.evaluation import case_studies as cs
+from src.evaluation import per_user_analysis as pua
+from src.evaluation import statistical_analysis as sa
+from src.evaluation.metrics import compute_ranking_metrics, get_topk_predictions
+from src.evaluation.reports import selected_checkpoints
+from src.data.dataset import save_queries, save_training
+from src.data.preprocessing import Config, run_pipeline
+from src.training.model import SASRec
+from src.training.train import load_model, save_model
+from src.training.validation_metric import ValidationSet, evaluate, popularity_score_fn
 
 N_MOVIES = 30
 CONFIG = {"teacher_model": "teacher", "best_alpha": 0.7, "best_temp": 2.0}
@@ -78,8 +78,8 @@ def checkpoints(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def reference_reports(processed, checkpoints, tmp_path_factory):
-    """eval_val_L50_seed{s}.json written by the team's evaluation/run_eval.py."""
-    from evaluation import run_eval
+    """eval_val_L50_seed{s}.json written by the team's src/evaluation/run_eval.py."""
+    from src.evaluation import run_eval
     d = tmp_path_factory.mktemp("reports")
     mp = pytest.MonkeyPatch()
     mp.setattr(run_eval, "measure_efficiency", lambda *a, **k: {
@@ -146,7 +146,7 @@ def test_target_ranks_ignore_excluded_items():
 
 
 def test_overlap_matches_existing_definition():
-    from evaluation.metrics import compute_topk_overlap
+    from src.evaluation.metrics import compute_topk_overlap
     rng = np.random.default_rng(0)
     a = np.array([rng.permutation(30)[:10] + 1 for _ in range(7)])
     b = np.array([rng.permutation(30)[:10] + 1 for _ in range(7)])
@@ -159,7 +159,7 @@ def test_masked_topk_equals_production_paths(processed):
     model = SASRec(N_MOVIES, max_len=50, hidden_size=8).eval()
     ours = pua.topk_from_scores(pua.masked_scores(pua.model_scorer(model), qs.history, qs.exclusion_mask))
     assert np.array_equal(ours, get_topk_predictions(model, qs.history, qs.exclusion_mask))
-    # popularity exactly as evaluation/run_eval.py builds it
+    # popularity exactly as src/evaluation/run_eval.py builds it
     s = popularity_score_fn(processed)(torch.as_tensor(qs.history)).clone()
     s.masked_fill_(torch.as_tensor(qs.exclusion_mask), float("-inf"))
     expected = torch.topk(s, k=10, dim=1).indices.numpy()
@@ -439,9 +439,9 @@ def test_case_selection_respects_threshold_and_positions():
 # End to end (statistics, cases, figures) on the synthetic checkpoints
 # ---------------------------------------------------------------------------------------------
 def test_full_pipeline_runs_end_to_end(processed, checkpoints, reference_reports, tmp_path):
-    from evaluation import run_per_user_analysis
+    from src.evaluation import per_user_analysis
     out = tmp_path / "run"
-    run_per_user_analysis.main(["--checkpoint-dir", str(checkpoints),
+    per_user_analysis.main(["--checkpoint-dir", str(checkpoints),
                                 "--config", str(checkpoints / "selected_config.json"),
                                 "--seeds", "0", "1", "--data-dir", str(processed),
                                 "--reference-dir", str(reference_reports),
@@ -486,3 +486,16 @@ def test_seed_consistency_separates_stable_from_noisy_users():
     r = sa.seed_consistency(noisy).iloc[0]
     assert abs(r["mean_between_seed_correlation"]) < 0.15
     assert r["n_users_same_sign_all_seeds"] < 0.4 * 200        # ~25% expected by chance
+
+
+def test_extract_only_does_not_run_downstream_analysis(processed, checkpoints, tmp_path, monkeypatch):
+    monkeypatch.setattr(sa, 'run', lambda *args: pytest.fail('Extraction should not run bootstrap analysis'))
+    out = tmp_path / 'extraction_only'
+    pua.main(['--checkpoint-dir', str(checkpoints),
+              '--config', str(checkpoints / 'selected_config.json'),
+              '--seeds', '0', '--data-dir', str(processed),
+              '--output-dir', str(out), '--extract-only'])
+    assert (out / 'per_user_long.csv').exists()
+    assert (out / 'extraction.json').exists()
+    assert not (out / 'stats_comparisons.csv').exists()
+    assert not (out / 'figures').exists()

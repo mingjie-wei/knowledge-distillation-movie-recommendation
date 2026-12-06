@@ -9,13 +9,13 @@ import pytest
 import torch
 
 from conftest import frame, at
-from src.preprocessing import Config, run_pipeline
-from src.dataset import save_queries
-from evaluation.metrics import load_queries, compute_ranking_metrics, get_topk_predictions
-from evaluation.reports import selected_checkpoints, load_selected_reports
-from training.model import SASRec
-from training.train import save_model
-from training.validation_metric import ValidationSet, evaluate
+from src.data.preprocessing import Config, run_pipeline
+from src.data.dataset import save_queries
+from src.evaluation.metrics import load_queries, compute_ranking_metrics, get_topk_predictions
+from src.evaluation.reports import selected_checkpoints, load_selected_reports
+from src.training.model import SASRec
+from src.training.train import save_model
+from src.training.validation_metric import ValidationSet, evaluate
 
 
 @pytest.fixture
@@ -56,7 +56,7 @@ def test_padding_and_micro_macro_recall():
 
 
 def test_eval_entrypoint_packed_queries_and_popularity(processed, monkeypatch):
-    from evaluation import run_eval
+    from src.evaluation import run_eval
     kwargs = dict(num_items=30, max_len=50, hidden_size=8)
     ckpt = processed / 'student_L50_seed0.pt'
     save_model(SASRec(**kwargs), ckpt, kwargs, {'seed': 0})
@@ -103,7 +103,7 @@ def test_selected_reports_reject_incomplete_or_wrong_teacher(tmp_path):
 
 
 def test_mps_synchronization(monkeypatch):
-    from evaluation.efficiency import benchmark_inference_latency
+    from src.evaluation.efficiency import benchmark_inference_latency
     original = torch.as_tensor
     monkeypatch.setattr(torch, 'as_tensor', lambda value, **kw: original(value, **{**kw, 'device': 'cpu'}))
     sync = Mock()

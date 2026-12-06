@@ -26,9 +26,9 @@ import pandas as pd
 import pytest
 
 from conftest import at, frame
-from src import dataset as ds
-from src.candidate_mask import SeenIndex, exclusion_mask
-from src.preprocessing import (Config, assign_split, build_catalog, chronological_cutoffs,
+from src.data import dataset as ds
+from src.data.candidate_mask import SeenIndex, exclusion_mask
+from src.data.preprocessing import (Config, assign_split, build_catalog, chronological_cutoffs,
                                hour_end_exclusive, nearest_rank, split_boundaries, to_hour_start)
 
 ROWS = [

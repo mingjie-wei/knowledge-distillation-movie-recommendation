@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.preprocessing import Config, run_pipeline  # noqa: E402
+from src.data.preprocessing import Config, run_pipeline  # noqa: E402
 
 H = 3600
 
