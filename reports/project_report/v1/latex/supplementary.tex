@@ -1,0 +1,51 @@
+\documentclass{article}
+\PassOptionsToPackage{super,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,tabularx,array,amsmath,microtype}
+\usepackage[hidelinks]{hyperref}
+\makeatletter\renewcommand{\@notice}{}\makeatother
+\setlength{\emergencystretch}{2em}
+\title{Supplementary Material\\Knowledge Distillation for Compact Sequential Movie Recommendation}
+\author{Farnoosh Memari \quad Yuqian Wang \quad Mingjie Wei\\Team 22, ECE 661, Duke University}
+\begin{document}\maketitle\thispagestyle{plain}
+\section{Feature-removal screening}
+Each configuration is retrained on seed 0. Within each model role, architecture and baseline optimizer settings are fixed. Teacher settings are learning rate 0.0003, dropout 0.2, and weight decay 0; student settings are 0.0005, 0.2, and 0.001. Consequently, the table isolates feature removals within a role but does not isolate architecture alone across roles. Validation determines checkpoint selection. The displayed teacher uses hidden size 128, two blocks, and one head; the student uses 32, one, and one.
+\begin{table}[ht]\centering\small
+\caption{Seed-0 validation screening. Each cell reports NDCG@10 / Recall@10.}
+\begin{tabular}{@{}lcc@{}}\toprule
+Feature set & Teacher & Ordinary student\\\midrule
+All five groups & .1442 / .1559 & .1436 / .1619\\
+Without content & .1481 / .1749 & .1417 / .1636\\
+Without profile & .1442 / .1551 & .1424 / .1526\\
+Without location & .1431 / .1541 & .1433 / .1637\\
+Without text & .1420 / .1519 & .1432 / .1599\\
+Without context & .1300 / .1239 & .1351 / .1399\\
+ID-only & .1313 / .1360 & .1383 / .1419\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Integrated Gradients procedure}
+The analysis uses 100 sampled validation queries per model with sampling seed 661, drawing 50 per configured cohort. It explains three quantities: the top-recommended item's score, an actual target's score (the smallest item ID in the target set, selected independently of retrieval success), and a selected missed target's score minus a fixed rank-10 candidate's score. These are score-level explanations rather than explanations of NDCG or Recall.
+
+Attribution is applied to projected added-feature vectors. The reference sets their contributions to zero while holding item IDs, positions, and masks fixed. The primary integration uses 64 points. On the first batch of each case, sensitivity checks use 128 points and a training-mean reference. If the absolute completeness error exceeds $0.001+0.01|\text{explained score difference}|$, the implementation retries at 256 points and retains diagnostic flags. All saved convergence flags pass: 1,133 teacher rows, 1,136 ordinary-student rows, and 1,126 KD rows. These include multiple seeds, cases, and reference checks; they are not counts of independent users. Passing completeness checks does not establish robustness to all reference choices.
+
+\input{ig_table.tex}
+Attribution magnitudes depend on score scale, reference choice, and the number of components aggregated. In particular, an entire history group aggregates many positions. We do not interpret absolute group means as percentages of predictive importance or as evidence of causal accuracy gains. The teacher excludes content, so the corresponding entries are absent rather than measured zeros.
+
+\section{Validation uncertainty}
+The paired analyses use 481 validation users. The user-clustered bootstrap averages each user's metric across seeds and resamples users. The two-stage bootstrap also resamples seeds. Table~\ref{tab:ci} shows the KD-minus-ordinary-student results. The NDCG conclusion depends on the resampling method; the two-stage interval includes zero. These are exploratory analyses on the split used for model selection. They do not establish test significance.
+\begin{table}[ht]\centering\small
+\caption{Validation KD-minus-ordinary-student mean differences and 95\% bootstrap intervals.}\label{tab:ci}
+\begin{tabular}{@{}llrrr@{}}\toprule
+Metric & Resampling & Mean & Lower & Upper\\\midrule
+NDCG@10 & Users, seed-averaged & .008764 & .000975 & .017127\\
+NDCG@10 & Seeds and users & .008764 & -.000171 & .018156\\
+Recall@10 & Users, seed-averaged & .017451 & .005989 & .029887\\
+Recall@10 & Seeds and users & .017451 & .003957 & .032113\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Per-seed test results}
+\input{test_seeds.tex}
+All runs use the locked configurations and identical test queries. The teacher checkpoint used by each distilled student has the same seed. Standard deviations in the main report describe variation over these three trained models, not uncertainty over new datasets or chronological splits.
+\end{document}
