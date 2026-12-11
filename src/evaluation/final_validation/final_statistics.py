@@ -19,7 +19,7 @@ resamples, RNG seed 661). Added here:
   * seed-consistency of the users who benefit from distillation;
   * a table of report claims with the recomputed unrounded values.
 
-    python -m experiments.final_validation.final_statistics \
+    python -m src.evaluation.final_validation.final_statistics \
         --analysis-dir <per_user_test> --test-eval <run>/evaluation/test_final \
         --val-eval <run>/evaluation/val_v1 --catalog <run>/processed/catalog.csv \
         --id-only-val reports/ordinary_student_hpo/tables/final_seed_results.csv \
@@ -374,7 +374,7 @@ def main(argv=None) -> None:
     p.add_argument("--test-eval", type=Path, required=True)
     p.add_argument("--val-eval", type=Path, required=True)
     p.add_argument("--catalog", type=Path, required=True)
-    p.add_argument("--id-only-val", type=Path, required=True)
+    p.add_argument("--id-only-val", type=Path, help="Optional historical ID-only comparison CSV")
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--n-resamples", type=int, default=N_RESAMPLES)
     p.add_argument("--rng-seed", type=int, default=RNG_SEED)
@@ -400,8 +400,9 @@ def main(argv=None) -> None:
     cost = pd.read_csv(a.test_eval / "training_cost.csv")
     claim_checks(summary, paired, pop["popularity_summary"], cost).to_csv(
         out / "report_claim_checks.csv", index=False)
-    id_only_comparison(a.val_eval, a.id_only_val).to_csv(out / "id_only_vs_enriched_validation.csv",
-                                                          index=False)
+    if a.id_only_val is not None:
+        id_only_comparison(a.val_eval, a.id_only_val).to_csv(
+            out / "id_only_vs_enriched_validation.csv", index=False)
     (out / "statistics_settings.json").write_text(json.dumps(dict(
         n_resamples=a.n_resamples, rng_seed=a.rng_seed, ci="95% percentile bootstrap",
         tie_tolerance=TIE_TOL, primary="Distilled − Ordinary Student, NDCG@10, user-clustered",

@@ -15,7 +15,7 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from experiments.final_validation import audit_features, final_statistics, report_v2_tables, verify_artifacts
+from src.evaluation.final_validation import audit_features, final_statistics, report_v2_tables, verify_artifacts
 from src.feature import interaction_context, pipeline
 from src.training import tuning
 from src.training.loss import HIDDEN_SCORE, bundle_loss, distillation_loss
@@ -261,3 +261,30 @@ def test_v2_supplement_tables_regenerate_from_validation_outputs(tmp_path):
     for name in report_v2_tables.GENERATED:
         assert (tmp_path / name).read_text() == (report_v2_tables.OUT / name).read_text(), name
 
+
+
+@pytest.mark.parametrize("passed", [True, False])
+def test_feature_audit_cli_reports_failure(monkeypatch, tmp_path, passed):
+    monkeypatch.setattr(audit_features, "audit", lambda *args: {"summary": {"passed": passed}})
+    argv = ["--source", "unused.zip", "--processed", "unused", "--features", "unused",
+            "--output", str(tmp_path / "audit.json")]
+    if passed:
+        audit_features.main(argv)
+    else:
+        with pytest.raises(SystemExit) as error:
+            audit_features.main(argv)
+        assert error.value.code == 1
+    assert json.loads((tmp_path / "audit.json").read_text())["summary"]["passed"] == passed
+
+
+@pytest.mark.parametrize("passed", [True, False])
+def test_artifact_audit_cli_reports_failure(monkeypatch, tmp_path, passed):
+    monkeypatch.setattr(verify_artifacts, "verify", lambda *args: {"all_passed": passed, "checks": []})
+    argv = ["--run-root", "unused", "--output", str(tmp_path / "audit.json")]
+    if passed:
+        verify_artifacts.main(argv)
+    else:
+        with pytest.raises(SystemExit) as error:
+            verify_artifacts.main(argv)
+        assert error.value.code == 1
+    assert json.loads((tmp_path / "audit.json").read_text())["all_passed"] == passed

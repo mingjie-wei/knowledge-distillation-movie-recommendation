@@ -128,7 +128,7 @@ def verify(run_root: Path, repo: Path, drive_index: Path | None = None) -> dict:
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run-root", type=Path, required=True, help="refactored_v1/runs")
-    p.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
+    p.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[3])
     p.add_argument("--drive-index", type=Path)
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args(argv)
@@ -138,6 +138,8 @@ def main(argv=None) -> None:
     for c in report["checks"]:
         print(("PASS " if c["passed"] else "FAIL ") + c["check"], c["detail"][:120])
     print("all passed:", report["all_passed"])
+    if not report["all_passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ reports/final_model_validation/tables/, so the report tables can be regenerated
 and checked against them. No model is loaded and no metric is recomputed.
 
 Usage:
-    python -m experiments.final_validation.report_v2_tables
+    python -m src.evaluation.final_validation.report_v2_tables
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 TABLES = REPO / "reports" / "final_model_validation" / "tables"
 OUT = REPO / "reports" / "project_report" / "v2" / "latex"
 

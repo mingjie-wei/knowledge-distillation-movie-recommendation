@@ -8,7 +8,7 @@ fitting populations of the vocabularies and normalisation statistics.
 Nothing here trains, tunes or scores a model. The test arrays are read only to check
 their construction (the same rules as validation); no test metric is computed.
 
-    python -m experiments.final_validation.audit_features \
+    python -m src.evaluation.final_validation.audit_features \
         --source data/raw/ml-1m.zip --processed <run>/processed \
         --features <run>/features --output <dir>/feature_audit.json
 """
@@ -176,7 +176,10 @@ def audit(source: Path, processed: Path, features: Path) -> dict:
     report["summary"] = dict(total_feature_mismatches=total, total_leakage_violations=leaks,
                              passed=total == 0 and leaks == 0
                              and report["catalog_fit"]["genres_match"]
-                             and report["catalog_fit"]["vocabulary_match"])
+                             and report["catalog_fit"]["vocabulary_match"]
+                             and report["catalog_fit"]["catalog_titles_match_movies_dat"]
+                             and report["catalog_fit"]["year_mean_abs_diff"] < 1e-8
+                             and report["catalog_fit"]["year_std_abs_diff"] < 1e-8)
     return report
 
 
@@ -191,6 +194,8 @@ def main(argv=None) -> None:
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(report, indent=2, default=int) + "\n")
     print(json.dumps(report["summary"], indent=2))
+    if not report["summary"]["passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

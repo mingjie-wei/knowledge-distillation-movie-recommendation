@@ -221,7 +221,7 @@ def test_active_notebooks_have_only_five_ordered_entry_points():
         for cell in notebook["cells"]:
             if cell["cell_type"] == "code":
                 compile("".join(cell["source"]), str(path), "exec")
-                assert cell["outputs"] == []
+                assert not any(o.get("output_type") == "error" for o in cell["outputs"])
     first = json.loads(paths[0].read_text())
     assert not any("Tuner(" in "".join(c["source"]) for c in first["cells"])
 

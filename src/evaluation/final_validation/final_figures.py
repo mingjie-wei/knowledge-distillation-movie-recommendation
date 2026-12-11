@@ -3,7 +3,7 @@
 Reads only the tables written by final_statistics.py / case_studies_final.py and the
 per-user statistics folder; no model is loaded.
 
-    python -m experiments.final_validation.final_figures \
+    python -m src.evaluation.final_validation.final_figures \
         --tables reports/final_model_validation/tables \
         --analysis-dir <per_user_test> --output reports/final_model_validation/figures
 """
