@@ -1,0 +1,66 @@
+{
+  "purpose": "Final-model validation of the locked teacher / ordinary student / distilled student (seeds 7-9). Read-only: no training, tuning, or selection.",
+  "repository": {
+    "base_branch": "main",
+    "base_commit": "e9c791ef0a3a39b5a9307523bb075b541cd2574a",
+    "analysis_branch": "feature/final-model-validation",
+    "code_hash_recorded_by_tuner": "cd385b8b435f7dd1",
+    "code_hash_of_this_checkout_matches": true
+  },
+  "artifacts": {
+    "source": "Team Google Drive folder ECE_661_Project/refactored_v1 (folder id 1I1-nGpv-CWhvg-yPC1UiUQZT4bo9BXsd)",
+    "index": "tables/audits/drive_artifact_index.json (Drive file ids, sizes, modified times)",
+    "final_checkpoints_sha256": {
+      "teacher_seed7": "0a765d50a63b3ba18f189dc81b6f5fe78ce7a72717c08287753348026250cb19",
+      "teacher_seed8": "282e34ba2fafd21f6467d9d350c5cb7ed3b7ecad1a9f017df4df33bde420be11",
+      "teacher_seed9": "f11584ea2b36c20c62b577f5a5e863d844f073936fa016c69019e0947329cd6d",
+      "student_seed7": "41f4284e60bb4b9c6ec2096888679fe8ee49f5cd63721cacec7bbd09bce73a9c",
+      "student_seed8": "be30407197681bf7f454171bcb34d357439a29eb4b40bfffe024c5ed595ff070",
+      "student_seed9": "601f7f99cdd7959f4b9f08c229d6953e7fb30f6b4775fae6cb8c87a63f7e102d",
+      "kd_seed7": "0c976a1d4a98e51e5557efb1912f1c5909d97fc31535025db02ed8c08cf0f8a7",
+      "kd_seed8": "a483c3a6c31fb82cbd1190ac0085c4cee976fb79a6c93721af69c5a0ee903273",
+      "kd_seed9": "1635e106d9fd2239bac237c243e45934a22b386a8ab4ec2629005e522e56ad7a"
+    },
+    "raw_movielens_sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "processed_files_sha256": {
+      "train_L50.npz": "378750621fd99fc373b354a111cb92a62cc120b8c73ed9475d5a420688ba67f5",
+      "validation_queries.npz": "deb6882f1931caab636e1dc0350499ebce1bd224c966e599a7e2bd8061f791a5",
+      "test_queries.npz": "b09a70d95a2d4856fd4da8bf5a4ab1dfa342df0fdb24f2e209a3d77212469661",
+      "seen_index.npz": "74fa10c0f94df8d582ec57e6ab8827b352cf01da309c66d536c3e24b5092896e",
+      "catalog.csv": "8965132c76ab39823046be20099774d986231868a8091d76e33e9fdf6f9347eb"
+    },
+    "features_npz_sha256": "9b00c155227e0a0f819240764bd8ebb27d675a720423b166a18fcd129dea54f9",
+    "test_features_npz_sha256": "20e1eebbadabbbd68edd2e3cd8cb8c5361ca1627460eb61d6a6ad13de270a1dd",
+    "feature_id": "dccf7441048e6f8c42e37632c3b63b5d9e4676104e0e3f2870fc913dd88359e5"
+  },
+  "environment": {
+    "python": "3.12.11",
+    "torch": "2.13.0",
+    "numpy": "2.2.6",
+    "pandas": "3.0.2",
+    "optuna": "4.8.0",
+    "matplotlib": "3.10.8",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "device": "cpu (scoring only)"
+  },
+  "statistics": {
+    "n_resamples": 10000,
+    "rng_seed": 661,
+    "ci": "95% percentile bootstrap",
+    "tie_tolerance": 1e-12
+  },
+  "commands": [
+    "python -m src.data.verify_outputs --source <raw>/ml-1m.zip --processed <refactored_v1>/processed --report <out>/data_verification.md --sample 2000 --skip-tests",
+    "python -m experiments.final_validation.audit_features --source <raw>/ml-1m.zip --processed <refactored_v1>/processed --features <refactored_v1>/features --output <out>/feature_audit.json",
+    "python -m experiments.final_validation.verify_artifacts --run-root <refactored_v1>/runs --drive-index <refactored_v1>/drive_index.json --output <out>/artifact_verification.json",
+    "python -m src.evaluation.per_user_analysis --checkpoint-dir <refactored_v1>/runs --config <selection with local paths> --data-dir <refactored_v1>/processed --reference-dir <refactored_v1>/evaluation/test_final --output-dir <out>/per_user_test --device cpu --split test --allow-test --seeds 7 8 9",
+    "python -m experiments.final_validation.final_statistics --analysis-dir <out>/per_user_test --test-eval <refactored_v1>/evaluation/test_final --val-eval <refactored_v1>/evaluation/val_v1 --catalog <refactored_v1>/processed/catalog.csv --id-only-val reports/ordinary_student_hpo/tables/final_seed_results.csv --output-dir reports/final_model_validation/tables",
+    "python -m experiments.final_validation.case_studies_final --analysis-dir <out>/per_user_test --features <refactored_v1>/features --catalog <refactored_v1>/processed/catalog.csv --output-dir reports/final_model_validation/tables --private-dir <out>/private",
+    "python -m experiments.final_validation.final_figures --tables reports/final_model_validation/tables --analysis-dir <out>/per_user_test --output reports/final_model_validation/figures"
+  ],
+  "notes": [
+    "selection_local.json = the team's evaluation/test_final/selection.json with the Colab prefix /content/drive/MyDrive/ECE_661_Project/refactored_v1 replaced by the local copy; no other change.",
+    "Per-user tables (per_user_long/wide/queries.csv) and the case table with user IDs are kept outside Git.",
+    "The test split was already evaluated by the team (evaluation/test_final, written after all locks). This work characterises that evaluation; it does not select or change models."
+  ]
+}

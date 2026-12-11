@@ -1,0 +1,1040 @@
+[
+ {
+  "path": "runs/student/tuning.json",
+  "id": "1FEs4R7omgIiBlb9ESKsrUB5LqU68bWN4",
+  "size": "4772",
+  "modified": "2026-12-06T02:32:35.595Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/case_studies.md",
+  "id": "1OAuLIxYqvVdwjj8lDkrZrJkWJS0aIPSu",
+  "size": "29986",
+  "modified": "2026-12-06T03:12:36.135Z"
+ },
+ {
+  "path": "runs/kd/confirmation.json",
+  "id": "1_YcKHpuu6TfdFZNsA1515Q0-KpWKv2ho",
+  "size": "685",
+  "modified": "2026-12-06T03:02:58.064Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig2_paired_differences_ci.png",
+  "id": "1VimjkSlxqJ7DFxR_83Fk1-1Uq_Pdo2T2",
+  "size": "132983",
+  "modified": "2026-12-06T03:12:37.996Z"
+ },
+ {
+  "path": "evaluation/val_v1/summary_mean.csv",
+  "id": "1YygbSkP09VmWd7xa_cyW-YQr8S1z7w-i",
+  "size": "1498",
+  "modified": "2026-12-06T03:11:36.737Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_kd/sample.csv",
+  "id": "1P9vcOB2zw19OgYB8wdS7CaCFC14vrthc",
+  "size": "964",
+  "modified": "2026-12-06T03:19:36.114Z"
+ },
+ {
+  "path": "evaluation/val_v1/ranking_summary.png",
+  "id": "16pEi9XgUWtGMuOIYV20zPI8UCDedhJW7",
+  "size": "37109",
+  "modified": "2026-12-06T03:11:40.043Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_teacher/attributions.csv",
+  "id": "1QxM7DUSEzYlUVP2A59Na18TF4K3jD2e5",
+  "size": "565623",
+  "modified": "2026-12-06T03:16:22.509Z"
+ },
+ {
+  "path": "evaluation/val_v1/summary_sd.csv",
+  "id": "1taixyGDE4f-i8XcSph4BWeFZCeJ4QV27",
+  "size": "1344",
+  "modified": "2026-12-06T03:11:36.748Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_kd/settings.json",
+  "id": "1-PIYt-Un6w-sYqjNJC-4fFC_AsjKEKHT",
+  "size": "671",
+  "modified": "2026-12-06T03:20:12.245Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_student/group_means.csv",
+  "id": "1v2bixbEhMrxzGJ0in2KFhb9vQRWYzb6V",
+  "size": "1502",
+  "modified": "2026-12-06T03:17:31.687Z"
+ },
+ {
+  "path": "runs/student/selected_config.json",
+  "id": "1gkF_ijhdFGyJfxxbhLQN3i-22DdkZWjN",
+  "size": "664",
+  "modified": "2026-12-06T02:39:05.648Z"
+ },
+ {
+  "path": "runs/kd/protocol.json",
+  "id": "1DoZtra-0-wdnHJVM_5ng0PUzgtUeXnEI",
+  "size": "1627",
+  "modified": "2026-12-06T02:45:51.081Z"
+ },
+ {
+  "path": "evaluation/val_v1/training_cost.csv",
+  "id": "1f-o6vH_GspDlwHxmhYMeep8O3KgSv0C0",
+  "size": "296",
+  "modified": "2026-12-06T03:11:39.794Z"
+ },
+ {
+  "path": "evaluation/test_final/eval_test_L50_seed8.json",
+  "id": "1s8MHgxN0szMeUP0sedutoiaD0ZqAgqBA",
+  "size": "3802",
+  "modified": "2026-12-06T03:21:08.146Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig4_wins_losses_ties.pdf",
+  "id": "1v9DN_wNLdoxs1w2aZp1Ar-sCCHNe34Es",
+  "size": "22938",
+  "modified": "2026-12-06T03:12:39.979Z"
+ },
+ {
+  "path": "evaluation/test_final/summary_mean.csv",
+  "id": "1ts2TvntUOKjcBQaLVMvaoRT314NEUB7R",
+  "size": "1481",
+  "modified": "2026-12-06T03:21:15.888Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig5_by_history_and_target_size.pdf",
+  "id": "1EfFHoVEC2zb3BFeWCXoGMoMbZ5sl7Kml",
+  "size": "29229",
+  "modified": "2026-12-06T03:12:40.780Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig7_ordinary_vs_distilled_scatter.pdf",
+  "id": "1zGLHo99b02QGlDmmrhfQcYMLjgGcrPGC",
+  "size": "29183",
+  "modified": "2026-12-06T03:12:42.378Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_teacher/settings.json",
+  "id": "1SCJHRbpLxTnHl8Mi6NUMI-O1whFVjWfM",
+  "size": "676",
+  "modified": "2026-12-06T03:16:12.155Z"
+ },
+ {
+  "path": "runs/kd/screen.json",
+  "id": "1OoqbefGfvke4s9cpFit08pCibVGow2_Y",
+  "size": "577",
+  "modified": "2026-12-06T02:45:58.275Z"
+ },
+ {
+  "path": "runs/kd/selected_config.json",
+  "id": "1MWmYSsj1g7BHZZw50ISyVBNWoobRj91U",
+  "size": "807",
+  "modified": "2026-12-06T03:02:58.075Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_student/attributions.csv",
+  "id": "1OyIkxHvp39QpDpOCuQrudzoS9WTKopO7",
+  "size": "800422",
+  "modified": "2026-12-06T03:17:42.038Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/per_user_wide.csv",
+  "id": "1D_1jKEgFiJ8PDojGfU249xD11fdpBnyG",
+  "size": "1720348",
+  "modified": "2026-12-06T03:12:29.876Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/stats_model_means.csv",
+  "id": "1ECsyNBjQ9oI8TfrUM1g8uzjSO8eSsX-g",
+  "size": "1104",
+  "modified": "2026-12-06T03:12:35.741Z"
+ },
+ {
+  "path": "features/test_features.json",
+  "id": "1q1AeKPOoryqCQ_PCn8y2Ebk9Ra-_Lhca",
+  "size": "258",
+  "modified": "2026-12-06T03:20:53.652Z"
+ },
+ {
+  "path": "evaluation/val_v1/selection.json",
+  "id": "1xwsn6X7bQNQ_LvCmBFU9mGc1fvsJON-O",
+  "size": "3846",
+  "modified": "2026-12-06T03:11:11.524Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig1_model_means_ci.png",
+  "id": "17Kk28hENpCOzFoOPbRee3Lrm1fvFmByq",
+  "size": "111872",
+  "modified": "2026-12-06T03:12:36.470Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig6_by_target_popularity.pdf",
+  "id": "1tY8Vp2qVZTyxTnwQfg7y2PUKYvj65kiu",
+  "size": "22543",
+  "modified": "2026-12-06T03:12:41.597Z"
+ },
+ {
+  "path": "evaluation/test_final/ranking_summary.png",
+  "id": "1PYkXoRFmyfflvoULsurppJgL2nAtgRyz",
+  "size": "35514",
+  "modified": "2026-12-06T03:21:16.342Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/case_user_summary.csv",
+  "id": "1ffTIqGFzFaItcpLqg9Ir8_mi4EU90Iiq",
+  "size": "54745",
+  "modified": "2026-12-06T03:12:36.106Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_kd/diagnostics.csv",
+  "id": "1DjzfLsgy_5gsL1hrt7GY3ZxtZA7G5sEO",
+  "size": "92931",
+  "modified": "2026-12-06T03:20:22.475Z"
+ },
+ {
+  "path": "runs/kd/tuning.json",
+  "id": "1kJ2JY31jWZNf3ieN9QvTP-o1EivwMO77",
+  "size": "4088",
+  "modified": "2026-12-06T02:58:01.483Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/case_studies.csv",
+  "id": "14ljgSaxPTWe_gTkpkgvNfpO9i1KjPNdT",
+  "size": "17242",
+  "modified": "2026-12-06T03:12:36.128Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/extraction.json",
+  "id": "1ijFhiRALyrmW7xv4A-Wy8o_BtBciaXfL",
+  "size": "12087",
+  "modified": "2026-12-06T03:12:29.985Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/stats_target_popularity.csv",
+  "id": "1ez5m5qrpWjfSzOdIdiH5a8V3FwEK3Hij",
+  "size": "966",
+  "modified": "2026-12-06T03:12:35.762Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig3_difference_distributions.pdf",
+  "id": "1hNJknV0bAo9Omd9UF15oPASyRgOCni1t",
+  "size": "25965",
+  "modified": "2026-12-06T03:12:39.224Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_teacher/sample.csv",
+  "id": "1gtafjPneUo-KqHFjW7Aon_uaLbKJ4dbN",
+  "size": "964",
+  "modified": "2026-12-06T03:13:24.710Z"
+ },
+ {
+  "path": "evaluation/test_final/training_cost.csv",
+  "id": "1gddO_NpxilMLyHypAOUEVbB-WfJAu5j1",
+  "size": "296",
+  "modified": "2026-12-06T03:21:16.205Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_teacher/group_means.csv",
+  "id": "1KRAPchghku_NKrfcpCKOJC7DqXipJdYP",
+  "size": "1070",
+  "modified": "2026-12-06T03:16:12.147Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_kd/group_means.csv",
+  "id": "1DS_RRpJ6vMzU_l_v_LmwBAPviPFhvzGh",
+  "size": "1503",
+  "modified": "2026-12-06T03:20:12.237Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/user_cohorts.csv",
+  "id": "1NSTLJk25CJObQ53fKXyyN2MTRUZ_70Xx",
+  "size": "49655",
+  "modified": "2026-12-06T03:12:35.709Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_kd/attributions.csv",
+  "id": "13EJgwqdskavlEdIzDTdGcUijEn9p5mdg",
+  "size": "794067",
+  "modified": "2026-12-06T03:20:22.606Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig5_by_history_and_target_size.png",
+  "id": "12T9kqhNKf0CAza5EE6RxPOQ_xoCopmKE",
+  "size": "158372",
+  "modified": "2026-12-06T03:12:40.564Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/stats_cohorts.csv",
+  "id": "1DAXfd5SVVNJqSHQUr8jE87K7uQ2WDcWs",
+  "size": "15161",
+  "modified": "2026-12-06T03:12:35.753Z"
+ },
+ {
+  "path": "evaluation/test_final/selection.json",
+  "id": "1wxdD3rhTqsvEYrpg-GAXUpmzEQQLT_-M",
+  "size": "3846",
+  "modified": "2026-12-06T03:20:54.005Z"
+ },
+ {
+  "path": "evaluation/test_final/eval_test_L50_seed9.json",
+  "id": "18DGovH38a_tpdUaZ_b9-7Y6CBJIMQLrP",
+  "size": "3795",
+  "modified": "2026-12-06T03:21:15.247Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig8_case_study_table.pdf",
+  "id": "176O6LJGU9o7Qk_Aj47s_lML0QR-qyKam",
+  "size": "24913",
+  "modified": "2026-12-06T03:12:43.749Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig8_case_study_table.png",
+  "id": "1kLCkYcHceu4XRYrFYOFM9KNb7f95k2xy",
+  "size": "230337",
+  "modified": "2026-12-06T03:12:43.328Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_student/diagnostics.csv",
+  "id": "1lRdrpqNzsdiT0MgW0q-hV3CfVBfAZEHs",
+  "size": "93823",
+  "modified": "2026-12-06T03:17:42.075Z"
+ },
+ {
+  "path": "evaluation/val_v1/eval_val_L50_seed7.json",
+  "id": "11HXPlscXJGld_hU0O39PilXZOkSJx0nU",
+  "size": "3794",
+  "modified": "2026-12-06T03:11:20.855Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig2_paired_differences_ci.pdf",
+  "id": "1yJC77-vemXg0DwJtXxdArzWXqdWcN1qs",
+  "size": "24800",
+  "modified": "2026-12-06T03:12:38.235Z"
+ },
+ {
+  "path": "runs/kd/final_runs.json",
+  "id": "1PVpRGQYkjBHQpPdNupnI4I1QH3W4cCIP",
+  "size": "2786",
+  "modified": "2026-12-06T03:07:37.783Z"
+ },
+ {
+  "path": "evaluation/val_v1/eval_val_L50_seed8.json",
+  "id": "1QO_NGRKxTYzvw4AH9KUi_YndwZHBJ0V0",
+  "size": "3795",
+  "modified": "2026-12-06T03:11:29.281Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_student/settings.json",
+  "id": "1Gj1ad7wseox0IIFF0aecIlIKOn-Ai3V3",
+  "size": "676",
+  "modified": "2026-12-06T03:17:31.694Z"
+ },
+ {
+  "path": "evaluation/val_v1/eval_val_L50_seed9.json",
+  "id": "1LmkujRDau1j2Kds8rkmrl8aFHJnRBF0t",
+  "size": "3788",
+  "modified": "2026-12-06T03:11:36.099Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/case_criteria.json",
+  "id": "1T4vm6UFo27GEqtiqcO8kettVuzwZbc01",
+  "size": "536",
+  "modified": "2026-12-06T03:12:35.965Z"
+ },
+ {
+  "path": "runs/student/confirmation.json",
+  "id": "1KRu0A9HSJWCsKP2cbmBUyIrKgS0Yy9k8",
+  "size": "1804",
+  "modified": "2026-12-06T02:39:05.637Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig1_model_means_ci.pdf",
+  "id": "1L1Su-u6zSTPs0kFMTsjqd8Ob1E33ZGuI",
+  "size": "23531",
+  "modified": "2026-12-06T03:12:37.330Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_seed_metrics.csv",
+  "id": "1MUDBuPnFKakp6ahTQ4x7LWObjD9bOdgn",
+  "size": "3834",
+  "modified": "2026-12-06T03:11:36.719Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/case_scenario_evidence.csv",
+  "id": "1RfLEvtGk9si4UeH6zu7q4tgqjT_lItPk",
+  "size": "2940",
+  "modified": "2026-12-06T03:12:36.119Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/stats_secondary.csv",
+  "id": "1vmFk-Qx30Lb6JAYIE2smHR2pNP1oeLFW",
+  "size": "1769",
+  "modified": "2026-12-06T03:12:35.768Z"
+ },
+ {
+  "path": "evaluation/test_final/summary_sd.csv",
+  "id": "1JtoKiNENa4vccUVvjfgCbytY-b10DqPS",
+  "size": "1337",
+  "modified": "2026-12-06T03:21:15.897Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig4_wins_losses_ties.png",
+  "id": "1so9nekSJehhH7-BrjbBtbh89y1fOvEkn",
+  "size": "187540",
+  "modified": "2026-12-06T03:12:39.782Z"
+ },
+ {
+  "path": "runs/student/final_runs.json",
+  "id": "1VJLgB17u3ZIsbfnIf06J7z3AIjp6vs76",
+  "size": "2600",
+  "modified": "2026-12-06T02:42:49.151Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/stats_comparisons.csv",
+  "id": "18IT8_K4gIsKtVGxSsY3KXB7FIaXaDWJN",
+  "size": "9189",
+  "modified": "2026-12-06T03:12:35.726Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_teacher/diagnostics.csv",
+  "id": "1pRUb0CWe3-YKfoYfaJKwNs2ma2OHM13s",
+  "size": "94368",
+  "modified": "2026-12-06T03:16:22.409Z"
+ },
+ {
+  "path": "evaluation/val_v1/ig_student/sample.csv",
+  "id": "1aRKNj9IeB3ZdIEyNtRfzi2QYMd0akHif",
+  "size": "964",
+  "modified": "2026-12-06T03:16:51.893Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/per_user_long.csv",
+  "id": "1UNHxPqTh_8Qui2LX2Lw0njnkznc_xvMd",
+  "size": "2611519",
+  "modified": "2026-12-06T03:12:29.741Z"
+ },
+ {
+  "path": "features/test_features.npz",
+  "id": "1e8SesMp08_TA8MfJOzaLZi-7-9z1zPhF",
+  "size": "139569",
+  "modified": "2026-12-06T03:20:53.577Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/per_user_queries.csv",
+  "id": "117EmfgikgRB9sLIzjaTktr9obBAWsrdM",
+  "size": "475224",
+  "modified": "2026-12-06T03:12:29.711Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig7_ordinary_vs_distilled_scatter.png",
+  "id": "1xyjUfGnwVTu0yyliEwPJ9AkXJZ8us3A1",
+  "size": "201347",
+  "modified": "2026-12-06T03:12:42.214Z"
+ },
+ {
+  "path": "evaluation/test_final/per_seed_metrics.csv",
+  "id": "1YKQtPB9uB5r705f-34GxeYzPaDiAmg-r",
+  "size": "3847",
+  "modified": "2026-12-06T03:21:15.878Z"
+ },
+ {
+  "path": "evaluation/test_final/eval_test_L50_seed7.json",
+  "id": "1UU8E45aAQgfqzdHybQWNLhpyC6e887DW",
+  "size": "3795",
+  "modified": "2026-12-06T03:21:00.285Z"
+ },
+ {
+  "path": "evaluation/val_v1/learning_curves.png",
+  "id": "1FJOVl4xsNK7hC7wf9P_hGbkko5QfTuzL",
+  "size": "93914",
+  "modified": "2026-12-06T03:11:39.736Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/stats_settings.json",
+  "id": "1QPgBI4LOHCRTOQzTCyQJp6O--57AFm2c",
+  "size": "327",
+  "modified": "2026-12-06T03:12:35.781Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig6_by_target_popularity.png",
+  "id": "1vTapMvT85ZXXhfdK2Udbti5KDN_eXiDH",
+  "size": "148473",
+  "modified": "2026-12-06T03:12:41.370Z"
+ },
+ {
+  "path": "evaluation/test_final/learning_curves.png",
+  "id": "1sNUZpRrx-qDlMLSplNm0DMlDTrMFTZx7",
+  "size": "93914",
+  "modified": "2026-12-06T03:21:16.167Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/stats_seed_consistency.csv",
+  "id": "1r8LmJbpypdk1RtTn9ExW94STCkRn05n-",
+  "size": "878",
+  "modified": "2026-12-06T03:12:35.775Z"
+ },
+ {
+  "path": "evaluation/val_v1/per_user/figures/fig3_difference_distributions.png",
+  "id": "193LLWuhC92zciBpUyr2XeHsCTNgosN0v",
+  "size": "146328",
+  "modified": "2026-12-06T03:12:38.980Z"
+ },
+ {
+  "path": "runs/student/protocol.json",
+  "id": "1dHvcLfnSlqMj4wJlDIE_3-qlUyXqMHXq",
+  "size": "1209",
+  "modified": "2026-12-06T02:15:37.503Z"
+ },
+ {
+  "path": "runs/teacher/selected_config.json",
+  "id": "1uZDb4YwiGjs34UIdg0_xcZLMZquoW45W",
+  "size": "642",
+  "modified": "2026-12-06T02:05:18.265Z"
+ },
+ {
+  "path": "runs/student/screen.json",
+  "id": "1tLVhPHPOWvXVScC96Xd3GsnJ_niDXDOB",
+  "size": "4051",
+  "modified": "2026-12-06T02:22:17.501Z"
+ },
+ {
+  "path": "runs/teacher/confirmation.json",
+  "id": "1_Y2jHzxBlbAmubWPDrAWPD9z-M-aEwBM",
+  "size": "1179",
+  "modified": "2026-12-06T02:05:18.253Z"
+ },
+ {
+  "path": "runs/teacher/study.sqlite3",
+  "id": "1Kw-sKilHHTDmlWRXDuDKOKzvhxgA57QL",
+  "size": "122880",
+  "modified": "2026-12-06T01:32:56.421Z"
+ },
+ {
+  "path": "runs/teacher/tuning.json",
+  "id": "1O64NZoXUOAbpTDLyNBJKUa_wxXwthIm0",
+  "size": "4699",
+  "modified": "2026-12-06T01:41:19.075Z"
+ },
+ {
+  "path": "runs/teacher/final_runs.json",
+  "id": "10nX8ENByUUdg4PnJuHjB7Wz-MzrnnouZ",
+  "size": "2529",
+  "modified": "2026-12-06T02:11:27.114Z"
+ },
+ {
+  "path": "runs/student/study.sqlite3",
+  "id": "1KasE3sY_p8GZMhlTdGCaMLm88BxV9pxZ",
+  "size": "122880",
+  "modified": "2026-12-06T02:25:22.865Z"
+ },
+ {
+  "path": "./data_verification.md",
+  "id": "1MaC6SH5Mh8nh7ZZE2EBLN3E4xuHNNa1I",
+  "size": "7603",
+  "modified": "2026-12-06T01:02:52.956Z"
+ },
+ {
+  "path": "runs/teacher/screen.json",
+  "id": "1IjJJeRZ_Cgmkwp0H1gb03OyiwQ8On_59",
+  "size": "8066",
+  "modified": "2026-12-06T01:28:48.387Z"
+ },
+ {
+  "path": "processed/seen_index.npz",
+  "id": "1mbtcqxVCAiFVP7-4opm-5oF7roAb47yE",
+  "size": "5359025",
+  "modified": "2026-12-06T01:02:46.134Z"
+ },
+ {
+  "path": "processed/train_L100.npz",
+  "id": "1tCBEKbs3PcqM6aEHvxVAFAD1qrHu0TlH",
+  "size": "2422680",
+  "modified": "2026-12-06T01:02:44.653Z"
+ },
+ {
+  "path": "features/feature_schema.json",
+  "id": "1LWWX1yXDJqkJErKs5L183e6ko-RPHPy6",
+  "size": "113852",
+  "modified": "2026-12-06T01:03:18.417Z"
+ },
+ {
+  "path": "processed/catalog.csv",
+  "id": "1DnH6y89mB9hkyaAL4qivB87jgNKHFnl_",
+  "size": "231999",
+  "modified": "2026-12-06T01:02:44.960Z"
+ },
+ {
+  "path": "processed/validation_queries.npz",
+  "id": "10LdYsZocQ6EkfYZOlkIZj8ByUkRViziK",
+  "size": "641205",
+  "modified": "2026-12-06T01:02:44.757Z"
+ },
+ {
+  "path": "features/features.npz",
+  "id": "1wpoSIRc4eOnKioANzlHj3aYN_gqx6wAi",
+  "size": "1000976",
+  "modified": "2026-12-06T01:03:18.065Z"
+ },
+ {
+  "path": "processed/train_L50.npz",
+  "id": "1R4U7jhRwgQYQfILMtr5N9aIMba0aYY2m",
+  "size": "2112166",
+  "modified": "2026-12-06T01:02:44.185Z"
+ },
+ {
+  "path": "./validation_results.json",
+  "id": "1KVK-O_U0-CQ6oyR9ccj6C-478ywBff6x",
+  "size": "9013",
+  "modified": "2026-12-06T01:02:52.962Z"
+ },
+ {
+  "path": "runs/teacher/protocol.json",
+  "id": "1u-C7_9uJ7qGHmdKZ2aG4xrQqj2LclNjh",
+  "size": "1299",
+  "modified": "2026-12-06T01:12:13.197Z"
+ },
+ {
+  "path": "processed/manifest.json",
+  "id": "1X0CQi3eYISTWOcOz715_Mn6UDCdqp9Yo",
+  "size": "5619",
+  "modified": "2026-12-06T01:02:46.516Z"
+ },
+ {
+  "path": "processed/test_queries.npz",
+  "id": "1W8CxhrC_JLn6f8Ans0R8Mi57eYclyZyn",
+  "size": "1239232",
+  "modified": "2026-12-06T01:02:44.950Z"
+ },
+ {
+  "path": "runs/_final/1l1-uI5iMp7Q_hT2SRJJ9wpAodWhdvgCN/kd.pt",
+  "id": "1oHXVnOq5W3m9gJdbUs3VLjXoJlE_GvqO",
+  "size": "1321269",
+  "modified": "2026-12-06T03:04:57.105Z"
+ },
+ {
+  "path": "runs/_final/1l1-uI5iMp7Q_hT2SRJJ9wpAodWhdvgCN/stdout.log",
+  "id": "1nSLaAuI-F8F6g7iIyqrXttlTgRMJxyQe",
+  "size": "3086",
+  "modified": "2026-12-06T03:04:55.129Z"
+ },
+ {
+  "path": "runs/_final/1ljTByLEW_gWYWq2z3vkN8wrVRPv9Rswo/stdout.log",
+  "id": "1UyhQf0wY0pYHl00DYl9-N0LftpOTPW8W",
+  "size": "6108",
+  "modified": "2026-12-06T02:59:31.963Z"
+ },
+ {
+  "path": "runs/_final/1-qFThnVKlFVvoRW2sCHNElH7gnAZYqCl/kd.json",
+  "id": "1FGEX2NMkPzB0nnWYVjhlQQ2fAcjMJV6I",
+  "size": "9519",
+  "modified": "2026-12-06T03:03:33.672Z"
+ },
+ {
+  "path": "runs/_final/1VV5HUygINHx1N1gVigttl8z6GEYdEaqR/stdout.log",
+  "id": "1ibhHmXdJ1q4jctvuwIxoqbW-X9gD14sp",
+  "size": "2932",
+  "modified": "2026-12-06T02:39:38.423Z"
+ },
+ {
+  "path": "runs/_final/1VV5HUygINHx1N1gVigttl8z6GEYdEaqR/student.json",
+  "id": "1JlFJLSO4NhFZP1tCO1m11tdUvIPnIMZC",
+  "size": "6943",
+  "modified": "2026-12-06T02:39:40.222Z"
+ },
+ {
+  "path": "runs/_final/1VV5HUygINHx1N1gVigttl8z6GEYdEaqR/result.json",
+  "id": "1aq1_1SUu0ae5pdSyERfoeXOzBebWoIUm",
+  "size": "802",
+  "modified": "2026-12-06T02:40:48.373Z"
+ },
+ {
+  "path": "runs/_final/12l_JFQHf97nOdvzyo5vfAVpa2wG5C2Np/stdout.log",
+  "id": "1UEIPYKWka4B8Gwz89dSaxozj11ygzyIQ",
+  "size": "2780",
+  "modified": "2026-12-06T02:36:41.495Z"
+ },
+ {
+  "path": "runs/_final/1fnEeVlcrchMWPyQh_PNMiQC1WdWObNsu/kd.json",
+  "id": "1obiJme06rD943nGwIqdzrfUcRgR5g9ke",
+  "size": "15828",
+  "modified": "2026-12-06T02:55:48.420Z"
+ },
+ {
+  "path": "runs/_final/1fnEeVlcrchMWPyQh_PNMiQC1WdWObNsu/kd.pt",
+  "id": "1HzjMQ9w-74UuNYobi_cxz68NMbbNIKDY",
+  "size": "1321269",
+  "modified": "2026-12-06T02:57:27.897Z"
+ },
+ {
+  "path": "runs/_final/1lVBOBhZvguRIgrpMCcWsI1lM1I_yTNE5/stdout.log",
+  "id": "1gHdhMBc8cSZ1JZKvqznJHG_81hy9EEai",
+  "size": "2987",
+  "modified": "2026-12-06T02:37:52.374Z"
+ },
+ {
+  "path": "runs/_final/1-qFThnVKlFVvoRW2sCHNElH7gnAZYqCl/stdout.log",
+  "id": "1Litvj2C8vH-jt6FzdzaPCWeXSFgmaEc1",
+  "size": "3863",
+  "modified": "2026-12-06T03:03:31.567Z"
+ },
+ {
+  "path": "runs/_final/12l_JFQHf97nOdvzyo5vfAVpa2wG5C2Np/student.json",
+  "id": "1RxxXjxQLzK3ehhiAfYKubrL1yzQfv3Mm",
+  "size": "6589",
+  "modified": "2026-12-06T02:36:43.425Z"
+ },
+ {
+  "path": "runs/_final/1-qFThnVKlFVvoRW2sCHNElH7gnAZYqCl/kd.pt",
+  "id": "19Pxc11mKUEJBtbqJb4P-CjNDxUktGvuV",
+  "size": "1321269",
+  "modified": "2026-12-06T03:04:17.973Z"
+ },
+ {
+  "path": "runs/_final/1rSx5nMDwrhz66r6I9BXZ-3bmKHfq9Mkw/student.json",
+  "id": "1Fr8l7XZMxDcl6RzhRJANwldV0CzN66Qr",
+  "size": "6601",
+  "modified": "2026-12-06T02:41:42.702Z"
+ },
+ {
+  "path": "runs/_final/1Cw03ohjUm9VP_5E11vHiIPE5up_4dgLi/result.json",
+  "id": "1tL7PTOiWOH5eWJZNO_o19k6GFjplDjac",
+  "size": "802",
+  "modified": "2026-12-06T02:41:41.007Z"
+ },
+ {
+  "path": "runs/_final/1bFseGwpqRoPdPnXcVSh2wEDM5qtdM6DF/stdout.log",
+  "id": "1KIsk7HwTDMf1VXCdJYe9kUMsSBrEMsbi",
+  "size": "4584",
+  "modified": "2026-12-06T03:06:00.142Z"
+ },
+ {
+  "path": "runs/_final/1Xmm1AOFciShAti3joRdqBuitDmoUMzGy/stdout.log",
+  "id": "1_MNXTVeCv-VXRRhYGvraXURljHsKvDrS",
+  "size": "3475",
+  "modified": "2026-12-06T03:01:45.271Z"
+ },
+ {
+  "path": "runs/_final/1lVBOBhZvguRIgrpMCcWsI1lM1I_yTNE5/student.json",
+  "id": "1BUA3n7Dne4Rx-92EX5VsQ6Jo9C-pfYGE",
+  "size": "7117",
+  "modified": "2026-12-06T02:37:54.184Z"
+ },
+ {
+  "path": "runs/_final/1bFseGwpqRoPdPnXcVSh2wEDM5qtdM6DF/kd.json",
+  "id": "172FSgTs_nPCE7docpn8kmD-b5T0QNGjo",
+  "size": "11281",
+  "modified": "2026-12-06T03:06:02.570Z"
+ },
+ {
+  "path": "runs/_final/1bFseGwpqRoPdPnXcVSh2wEDM5qtdM6DF/kd.pt",
+  "id": "1uxe4_WqECNNBlTSedZDdTw97CVBgzB1Z",
+  "size": "1321269",
+  "modified": "2026-12-06T03:06:59.907Z"
+ },
+ {
+  "path": "runs/_final/1Cw03ohjUm9VP_5E11vHiIPE5up_4dgLi/student.pt",
+  "id": "1R32ikI-IqlRuAaUGrfvxFAt8vCfp_5zm",
+  "size": "1322685",
+  "modified": "2026-12-06T02:40:50.669Z"
+ },
+ {
+  "path": "runs/_final/1rSx5nMDwrhz66r6I9BXZ-3bmKHfq9Mkw/stdout.log",
+  "id": "1k62Dp4zj1B8QcubvTjdwxuSZJOgf3wOS",
+  "size": "2787",
+  "modified": "2026-12-06T02:41:41.047Z"
+ },
+ {
+  "path": "runs/_final/1l1-uI5iMp7Q_hT2SRJJ9wpAodWhdvgCN/kd.json",
+  "id": "1TmjsURpoQw6QlqS3LQVexq3N5vbNxC2x",
+  "size": "7475",
+  "modified": "2026-12-06T03:04:57.123Z"
+ },
+ {
+  "path": "runs/_final/1ljTByLEW_gWYWq2z3vkN8wrVRPv9Rswo/result.json",
+  "id": "1-qN-k4kWQRa9XDwFgT8I5W-J4e-7YdYp",
+  "size": "857",
+  "modified": "2026-12-06T03:01:43.947Z"
+ },
+ {
+  "path": "runs/_final/1-qFThnVKlFVvoRW2sCHNElH7gnAZYqCl/result.json",
+  "id": "1dGCcP9P_jhGOoTmatYe9-d9_1zskchL-",
+  "size": "858",
+  "modified": "2026-12-06T03:04:53.952Z"
+ },
+ {
+  "path": "runs/_final/1Cw03ohjUm9VP_5E11vHiIPE5up_4dgLi/stdout.log",
+  "id": "1lEa1nS9RhfDtrjF5f9Uckl9e8REJc5oA",
+  "size": "2289",
+  "modified": "2026-12-06T02:40:48.423Z"
+ },
+ {
+  "path": "runs/_final/1fnEeVlcrchMWPyQh_PNMiQC1WdWObNsu/result.json",
+  "id": "1iyYDA6sj1wJ3181WpbFa2KtpChrhqWJ0",
+  "size": "857",
+  "modified": "2026-12-06T02:58:01.473Z"
+ },
+ {
+  "path": "runs/_final/1Xmm1AOFciShAti3joRdqBuitDmoUMzGy/kd.pt",
+  "id": "157_PVuZtT317vV5VRItLdGW--x3Ufo4V",
+  "size": "1321269",
+  "modified": "2026-12-06T03:02:21.253Z"
+ },
+ {
+  "path": "runs/_final/1lVBOBhZvguRIgrpMCcWsI1lM1I_yTNE5/result.json",
+  "id": "1_bec1AulWBqvq3LWTjnjqlVLSUxEmM0L",
+  "size": "804",
+  "modified": "2026-12-06T02:39:05.628Z"
+ },
+ {
+  "path": "runs/_final/12l_JFQHf97nOdvzyo5vfAVpa2wG5C2Np/result.json",
+  "id": "1vxengP4pBR4ITiwR-UcfpLXf-SEBjrzN",
+  "size": "803",
+  "modified": "2026-12-06T02:37:52.333Z"
+ },
+ {
+  "path": "runs/_final/1ljTByLEW_gWYWq2z3vkN8wrVRPv9Rswo/kd.pt",
+  "id": "1Aoiu66EvZal0JQCWB_3nQItWyl9b6rk1",
+  "size": "1321269",
+  "modified": "2026-12-06T03:01:08.215Z"
+ },
+ {
+  "path": "runs/_final/1ljTByLEW_gWYWq2z3vkN8wrVRPv9Rswo/kd.json",
+  "id": "1YvNAF3xI68wuXnOm8fQbsnQEi0ffAXNj",
+  "size": "15340",
+  "modified": "2026-12-06T02:59:34.041Z"
+ },
+ {
+  "path": "runs/_final/1VV5HUygINHx1N1gVigttl8z6GEYdEaqR/student.pt",
+  "id": "1neQA9hJ-9il0CUwWiuZyM7teOfBfTirb",
+  "size": "1322685",
+  "modified": "2026-12-06T02:39:40.207Z"
+ },
+ {
+  "path": "runs/_final/1fnEeVlcrchMWPyQh_PNMiQC1WdWObNsu/stdout.log",
+  "id": "1F5Ej5Wa-ocw98fOC5z1ZKT3xPtQJxBSd",
+  "size": "6330",
+  "modified": "2026-12-06T02:55:45.595Z"
+ },
+ {
+  "path": "runs/_final/1l1-uI5iMp7Q_hT2SRJJ9wpAodWhdvgCN/result.json",
+  "id": "1OkQewiQTsUGGJlVk1OX4WwKEjLbo7E6j",
+  "size": "857",
+  "modified": "2026-12-06T03:05:58.856Z"
+ },
+ {
+  "path": "runs/_final/1bFseGwpqRoPdPnXcVSh2wEDM5qtdM6DF/result.json",
+  "id": "1rpMJKo6s7HNywKA7u2gTflZlVJFDjoxl",
+  "size": "855",
+  "modified": "2026-12-06T03:07:37.774Z"
+ },
+ {
+  "path": "runs/_final/12l_JFQHf97nOdvzyo5vfAVpa2wG5C2Np/student.pt",
+  "id": "1Q-MqOxHspBQf_eS1op9NEaViwdyLQFzt",
+  "size": "1322685",
+  "modified": "2026-12-06T02:36:43.407Z"
+ },
+ {
+  "path": "runs/_final/1rSx5nMDwrhz66r6I9BXZ-3bmKHfq9Mkw/result.json",
+  "id": "13YLzGnLg8BOtWvWeKqIW-sqhT1yJOIzt",
+  "size": "804",
+  "modified": "2026-12-06T02:42:49.141Z"
+ },
+ {
+  "path": "runs/_final/1Cw03ohjUm9VP_5E11vHiIPE5up_4dgLi/student.json",
+  "id": "1qz7L8Bxp_objIn5gWIaHEI5tSEvOunHJ",
+  "size": "5332",
+  "modified": "2026-12-06T02:40:50.686Z"
+ },
+ {
+  "path": "runs/_final/1Xmm1AOFciShAti3joRdqBuitDmoUMzGy/result.json",
+  "id": "1uVAyE3zYXrywKaQ6Yx2MbTqFnHMXp8Nj",
+  "size": "857",
+  "modified": "2026-12-06T03:02:58.055Z"
+ },
+ {
+  "path": "runs/_final/1Xmm1AOFciShAti3joRdqBuitDmoUMzGy/kd.json",
+  "id": "101J2aDlhSaAN2YWTQGJS-vEI_b4-Kcxw",
+  "size": "8496",
+  "modified": "2026-12-06T03:01:47.661Z"
+ },
+ {
+  "path": "runs/_final/1lVBOBhZvguRIgrpMCcWsI1lM1I_yTNE5/student.pt",
+  "id": "18FvU7MARNBjn3mkQIEvTNQsuJZ0kHwjc",
+  "size": "1322685",
+  "modified": "2026-12-06T02:38:35.705Z"
+ },
+ {
+  "path": "runs/_final/1rSx5nMDwrhz66r6I9BXZ-3bmKHfq9Mkw/student.pt",
+  "id": "1Bc6WyIQ5K7rcfT5vZ8esKPxpYpracDiy",
+  "size": "1322685",
+  "modified": "2026-12-06T02:42:16.135Z"
+ },
+ {
+  "path": "runs/_final/1Wqw26h3hoK-odf-af332lP2H5I7vlBon/result.json",
+  "id": "10TkyZCbq0cqljm42HxXwYS73lWZuB1Mm",
+  "size": "781",
+  "modified": "2026-12-06T02:10:35.505Z"
+ },
+ {
+  "path": "runs/_final/17z8OexwNQzlY_hKGrqm6EL8wZFr6zStX/result.json",
+  "id": "1pJZ0EovSD9beaGY5MbqUnTpf9Mh6a_r9",
+  "size": "781",
+  "modified": "2026-12-06T02:02:12.830Z"
+ },
+ {
+  "path": "runs/_final/1kC4bUO5FKtWnfRDTdpfl3vzt-Q51e_vd/stdout.log",
+  "id": "1XLOLJNvgsOfucfL4SgKXqBznwfAmmXTr",
+  "size": "2075",
+  "modified": "2026-12-06T02:10:35.562Z"
+ },
+ {
+  "path": "runs/_final/1hIHbHeYTMo7fByvqHmc6_Ok962WuPNla/teacher.pt",
+  "id": "1QQzVWQmh3kKsvhi9liZ5nJvQYx2zqfmV",
+  "size": "3462367",
+  "modified": "2026-12-06T02:08:48.419Z"
+ },
+ {
+  "path": "runs/_final/1wRap2JxSqG7sB6_cHEktiCfm3m50f1w0/teacher.json",
+  "id": "1GBXH-sVoIjROXvlPSfc7mCpAZ6_P0Mnh",
+  "size": "5154",
+  "modified": "2026-12-06T02:00:25.859Z"
+ },
+ {
+  "path": "runs/_final/17z8OexwNQzlY_hKGrqm6EL8wZFr6zStX/teacher.json",
+  "id": "17mdFcu-vAmQLxVPWLdZ_1Nc3mwfKLOoG",
+  "size": "4977",
+  "modified": "2026-12-06T02:01:20.686Z"
+ },
+ {
+  "path": "runs/_final/1Wqw26h3hoK-odf-af332lP2H5I7vlBon/stdout.log",
+  "id": "1VCQ4dP5WEFLneuwe73J85x1aaG0CEF43",
+  "size": "2206",
+  "modified": "2026-12-06T02:09:39.835Z"
+ },
+ {
+  "path": "runs/_final/1kC4bUO5FKtWnfRDTdpfl3vzt-Q51e_vd/teacher.pt",
+  "id": "17IdMUE1ogIzcNoXUuyu8yy8pnNm8CruM",
+  "size": "3462367",
+  "modified": "2026-12-06T02:10:37.843Z"
+ },
+ {
+  "path": "runs/_final/1wRap2JxSqG7sB6_cHEktiCfm3m50f1w0/teacher.pt",
+  "id": "1eshPUBm9TWmkAEmwMj0SiDB27K4d3PP5",
+  "size": "3462367",
+  "modified": "2026-12-06T02:00:25.832Z"
+ },
+ {
+  "path": "runs/_final/1kC4bUO5FKtWnfRDTdpfl3vzt-Q51e_vd/result.json",
+  "id": "1B02kk2gISTHSqTFhf76hkqOq9V5v7Olu",
+  "size": "781",
+  "modified": "2026-12-06T02:11:27.105Z"
+ },
+ {
+  "path": "runs/_final/1kC4bUO5FKtWnfRDTdpfl3vzt-Q51e_vd/teacher.json",
+  "id": "1f4kKj0qQLx_5GkdV6u0xLkqHTpUXw3Uh",
+  "size": "4801",
+  "modified": "2026-12-06T02:10:37.865Z"
+ },
+ {
+  "path": "runs/_final/1QpcmBHV1_UkALHaSO9Xj-J18oUErEVtP/result.json",
+  "id": "1k_uflHBNM8cwUh7l_NN43B28JRVj51B9",
+  "size": "803",
+  "modified": "2026-12-06T02:16:53.630Z"
+ },
+ {
+  "path": "runs/_final/1QpcmBHV1_UkALHaSO9Xj-J18oUErEVtP/student.json",
+  "id": "19mKD0_o0AD4kCf3PSxuH8ODO_-nCUD0m",
+  "size": "6753",
+  "modified": "2026-12-06T02:15:49.510Z"
+ },
+ {
+  "path": "runs/_final/17z8OexwNQzlY_hKGrqm6EL8wZFr6zStX/teacher.pt",
+  "id": "1YXyyZY1ToBWGFd01Op8sG8RBcjUrsdVJ",
+  "size": "3462367",
+  "modified": "2026-12-06T02:01:20.664Z"
+ },
+ {
+  "path": "runs/_final/1Wqw26h3hoK-odf-af332lP2H5I7vlBon/teacher.json",
+  "id": "18JpAtqHiSNIYQ6AQKPSA6j0b-SW2Mgpq",
+  "size": "5165",
+  "modified": "2026-12-06T02:09:41.723Z"
+ },
+ {
+  "path": "runs/_final/1Wqw26h3hoK-odf-af332lP2H5I7vlBon/teacher.pt",
+  "id": "1gcO-6P0KacUprrF-HkFFbT4pqjoRIwYi",
+  "size": "3462367",
+  "modified": "2026-12-06T02:09:41.695Z"
+ },
+ {
+  "path": "runs/_final/1wRap2JxSqG7sB6_cHEktiCfm3m50f1w0/stdout.log",
+  "id": "1Pi64Se0LAUjg8DKmQclfUB8HnMTOeDLX",
+  "size": "2220",
+  "modified": "2026-12-06T02:00:23.918Z"
+ },
+ {
+  "path": "runs/_final/1hIHbHeYTMo7fByvqHmc6_Ok962WuPNla/result.json",
+  "id": "1pWtVluhOUtoSm1wkcshyOLPRTfXrJT2J",
+  "size": "781",
+  "modified": "2026-12-06T02:09:39.783Z"
+ },
+ {
+  "path": "runs/_final/1QpcmBHV1_UkALHaSO9Xj-J18oUErEVtP/stdout.log",
+  "id": "18kNzIRBcxuVKnfFf8aT7h26XkNuQhpjW",
+  "size": "2870",
+  "modified": "2026-12-06T02:15:45.716Z"
+ },
+ {
+  "path": "runs/_final/1wRap2JxSqG7sB6_cHEktiCfm3m50f1w0/result.json",
+  "id": "1gnPcSq2wPsbo88jGrDYMxnJrxwOOG8aP",
+  "size": "780",
+  "modified": "2026-12-06T02:01:18.678Z"
+ },
+ {
+  "path": "runs/_final/1QpcmBHV1_UkALHaSO9Xj-J18oUErEVtP/student.pt",
+  "id": "1V5577iBp7HXXCHsGxWOD4EeEwqCZ67Aa",
+  "size": "1322685",
+  "modified": "2026-12-06T02:15:49.491Z"
+ },
+ {
+  "path": "runs/_final/17z8OexwNQzlY_hKGrqm6EL8wZFr6zStX/stdout.log",
+  "id": "1j4Yrv8kJJTS9jojcjFJ54kE5PoYqTxsF",
+  "size": "2151",
+  "modified": "2026-12-06T02:01:18.733Z"
+ },
+ {
+  "path": "runs/_final/1hIHbHeYTMo7fByvqHmc6_Ok962WuPNla/stdout.log",
+  "id": "1C7eAwFv7ioBdBO7por80yBp1Ipr1QaXf",
+  "size": "2075",
+  "modified": "2026-12-06T02:08:46.453Z"
+ },
+ {
+  "path": "runs/_final/1hIHbHeYTMo7fByvqHmc6_Ok962WuPNla/teacher.json",
+  "id": "1cynbfesPyKjDVQ89HnzvqAJZr39_4PEV",
+  "size": "4802",
+  "modified": "2026-12-06T02:08:48.442Z"
+ },
+ {
+  "path": "runs/_final/1Ffeq6_iW3D5G3tfDRwhYEoMAZGa0eSap/result.json",
+  "id": "1-BH3f-E-nRTLzx-MORUBE8UMBJ9HVkow",
+  "size": "781",
+  "modified": "2026-12-06T01:14:20.689Z"
+ },
+ {
+  "path": "runs/_final/1Ffeq6_iW3D5G3tfDRwhYEoMAZGa0eSap/teacher.pt",
+  "id": "1B321KEMuNQRS_Ei_J18vBMQm4vsZVOvO",
+  "size": "3462367",
+  "modified": "2026-12-06T01:13:30.498Z"
+ },
+ {
+  "path": "runs/_final/1Ffeq6_iW3D5G3tfDRwhYEoMAZGa0eSap/stdout.log",
+  "id": "1_sHyDaW7QbHohVR5-rQAZ6uUs91AJVPL",
+  "size": "2151",
+  "modified": "2026-12-06T01:13:28.703Z"
+ },
+ {
+  "path": "runs/_final/1Ffeq6_iW3D5G3tfDRwhYEoMAZGa0eSap/teacher.json",
+  "id": "1dGCCQaauNB5120N9Tn1dpEp-HwohVD0h",
+  "size": "4972",
+  "modified": "2026-12-06T01:13:30.520Z"
+ }
+]

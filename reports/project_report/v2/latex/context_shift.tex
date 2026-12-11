@@ -1,0 +1,13 @@
+\begin{table}[ht]\centering\small
+\caption{Recency of the most recent input before the target hour, by split. The $<$1-hour bin cannot occur because history hours end before the target hour.}\label{tab:shift}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Most recent input before target & Training & Validation & Test\\\midrule
+1 hour -- 1 day & 66.3\% & 1.9\% & 0.2\%\\
+1 -- 7 days & 17.9\% & 18.1\% & 4.0\%\\
+7 -- 30 days & 11.1\% & 52.8\% & 11.9\%\\
+30 -- 365 days & 4.6\% & 27.2\% & 71.2\%\\
+$\geq$365 days & 0.0\% & 0.0\% & 12.7\%\\
+\midrule
+All history positions $\geq$365 days & 0.0\% & 0.0\% & 13.9\%\\
+Queries / examples & 10,532 & 481 & 954\\
+\bottomrule\end{tabular}\end{table}

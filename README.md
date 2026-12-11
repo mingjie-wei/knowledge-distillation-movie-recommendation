@@ -4,13 +4,13 @@ ECE 661 Team 22. Train and compare a SASRec teacher, an ordinary student, and a 
 
 ## Run the notebooks
 
-Push the code to GitHub, select a GPU runtime in Colab, and set `BRANCH` and `RUN_NAME` in each notebook. Use the same settings and Google Drive folder throughout.
+The notebooks include outputs from the completed experiment. For a new run, select a GPU runtime in Colab and set `BRANCH` and a new `RUN_NAME` in each notebook. Use the same settings and Google Drive folder throughout.
 
 1. **[01_load_transform_data](notebooks/01_load_transform_data.ipynb):** load MovieLens, create the time splits, verify the data, and prepare the features.
 2. **[02_teacher_model](notebooks/02_teacher_model.ipynb):** compare teacher architectures and features, tune the training settings, and save the selected models.
 3. **[03_student_model](notebooks/03_student_model.ipynb):** select the ordinary student’s features and settings, then train its final models.
 4. **[04_KD_student_model](notebooks/04_KD_student_model.ipynb):** train the student with teacher supervision and tune alpha and temperature.
-5. **[05_evaluation](notebooks/05_evaluation.ipynb):** compare the saved models and export metrics and figures. Enable per-user analysis or Integrated Gradients for a closer look.
+5. **[05_evaluation](notebooks/05_evaluation.ipynb):** compare the saved models and export metrics and figures. Enable per-user analysis or Integrated Gradients for a closer look. Afterward, use the [final evaluation analysis](src/evaluation/final_validation/README.md) for artifact audits, paired test statistics, and final figures.
 
 Use validation results to select settings. Run the final test evaluation once after selection is complete.
 
@@ -30,6 +30,7 @@ The training catalog contains movies with at least one positive training rating.
 | [`src/feature/`](src/feature/README.md) | Prepare features; document each variable |
 | [`src/training/`](src/training/README.md) | Build models, tune settings, and save checkpoints |
 | `src/evaluation/` | Calculate metrics, create figures, and explain predictions |
+| [`src/evaluation/final_validation/`](src/evaluation/final_validation/README.md) | Audit final artifacts and analyze the locked test results |
 | `configs/` | Set architectures, search budgets, hyperparameters, and seeds |
 | `tests/` | Check the implementation with synthetic examples |
 | `reports/` | Existing team reports and results |
@@ -58,3 +59,11 @@ Local runs save to `outputs/`; Colab runs save to the configured Drive folder. K
 Evaluation saves per-seed metrics, mean and standard-deviation tables, training costs, and basic figures. Add `--analysis` for per-user statistics and case studies. Enable Integrated Gradients in notebook 05.
 
 Download the official [MovieLens 1M release](https://grouplens.org/datasets/movielens/1m/). Raw data and generated checkpoints are excluded from Git. Existing team reports remain in `reports/`; our earlier exploratory files are stored locally outside the repository.
+
+## Final results and reports
+
+The [version-2 report and supplement](reports/project_report/v2/) incorporate the [final-model validation](reports/final_model_validation/final_validation_report.md), including paired test statistics and feature audits. [Version 1](reports/project_report/v1/) remains available for reference.
+
+Across seeds 7–9, KD has 2.9% higher mean test NDCG@10 and 4.2% higher Recall@10 than the ordinary student. The paired 95% test intervals include zero for both differences, so these are observed mean gains rather than established improvements. All neural models exceed the popularity baseline; less-popular retrieval remains weak. See the [statistical analysis](reports/final_model_validation/statistical_analysis.md) for the uncertainty estimates.
+
+The final-analysis commands read a local copy of the saved Drive artifacts and write new outputs under `outputs/final_validation/`. The repository includes the team's published reports and aggregate tables; checkpoints and per-user prediction exports remain in the run folder.

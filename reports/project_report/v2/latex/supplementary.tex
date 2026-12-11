@@ -1,0 +1,108 @@
+\documentclass{article}
+\PassOptionsToPackage{super,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,tabularx,array,amsmath,microtype}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setcitestyle{super,comma,open={},close={}}
+\urlstyle{same}
+\renewcommand{\ttdefault}{pcr}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\makeatletter\renewcommand{\@notice}{}\makeatother
+\setlength{\emergencystretch}{2em}
+\title{Supplementary Material\\Knowledge Distillation for Compact Sequential Movie Recommendation}
+\author{Farnoosh Memari \quad Yuqian Wang \quad Mingjie Wei\\Team 22, ECE 661, Duke University}
+\begin{document}\maketitle\thispagestyle{plain}
+\section{Feature-removal screening}
+Each configuration is retrained on seed 0. Within each model role, architecture and baseline optimizer settings are fixed. Teacher settings are learning rate 0.0003, dropout 0.2, and weight decay 0; student settings are 0.0005, 0.2, and 0.001 (locked by the earlier 51-run study described in Section~\ref{sec:budget}). Consequently, the table isolates feature removals within a role but does not isolate architecture alone across roles. Validation determines checkpoint selection. The displayed teacher uses hidden size 128, two blocks, and one head; the student uses 32, one, and one.
+\begin{table}[ht]\centering\small
+\caption{Seed-0 validation screening. Each cell reports NDCG@10 / Recall@10.}
+\begin{tabular}{@{}lcc@{}}\toprule
+Feature set & Teacher & Ordinary student\\\midrule
+All five groups & .1442 / .1559 & .1436 / .1619\\
+Without content & .1481 / .1749 & .1417 / .1636\\
+Without profile & .1442 / .1551 & .1424 / .1526\\
+Without location & .1431 / .1541 & .1433 / .1637\\
+Without text & .1420 / .1519 & .1432 / .1599\\
+Without context & .1300 / .1239 & .1351 / .1399\\
+ID-only & .1313 / .1360 & .1383 / .1419\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Integrated Gradients procedure}
+The analysis uses 100 sampled validation queries per model with sampling seed 661, drawing 50 per configured cohort. It explains three quantities: the top-recommended item's score, an actual target's score (the smallest item ID in the target set, selected independently of retrieval success), and a selected missed target's score minus a fixed rank-10 candidate's score. These are score-level explanations rather than explanations of NDCG or Recall.
+
+Attribution is applied to projected added-feature vectors. The reference sets their contributions to zero while holding item IDs, positions, and masks fixed. The primary integration uses 64 points. On the first batch of each case, sensitivity checks use 128 points and a training-mean reference. If the absolute completeness error exceeds $0.001+0.01|\text{explained score difference}|$, the implementation retries at 256 points and retains diagnostic flags. All saved convergence flags pass: 1,133 teacher rows, 1,136 ordinary-student rows, and 1,126 KD rows. These include multiple seeds, cases, and reference checks; they are not counts of independent users. Passing completeness checks does not establish robustness to all reference choices.
+
+\input{ig_table.tex}
+Attribution magnitudes depend on score scale, reference choice, and the number of components aggregated. In particular, an entire history group aggregates many positions. We do not interpret absolute group means as percentages of predictive importance or as evidence of causal accuracy gains. The teacher excludes content, so the corresponding entries are absent rather than measured zeros.
+
+\section{Validation and test uncertainty}
+The paired analyses use 481 validation users. The user-clustered bootstrap averages each user's metric across seeds and resamples users. The two-stage bootstrap also resamples seeds. Table~\ref{tab:ci} shows the KD-minus-ordinary-student results. The NDCG conclusion depends on the resampling method; the two-stage interval includes zero. These are exploratory analyses on the split used for model selection.
+\begin{table}[ht]\centering\small
+\caption{Validation KD-minus-ordinary-student mean differences and 95\% bootstrap intervals.}\label{tab:ci}
+\begin{tabular}{@{}llrrr@{}}\toprule
+Metric & Resampling & Mean & Lower & Upper\\\midrule
+NDCG@10 & Users, seed-averaged & .008764 & .000975 & .017127\\
+NDCG@10 & Seeds and users & .008764 & -.000171 & .018156\\
+Recall@10 & Users, seed-averaged & .017451 & .005989 & .029887\\
+Recall@10 & Seeds and users & .017451 & .003957 & .032113\\\bottomrule
+\end{tabular}\end{table}
+
+On test, the same paired analyses use 954 users and the locked final checkpoints (main report, Table~3). Table~\ref{tab:testpaired} adds the per-seed differences and Bonferroni-adjusted intervals for the 11 secondary comparisons. The distilled student's NDCG is higher than the ordinary student's in every seed, but only seed 8's per-seed interval excludes zero ($[+0.0007, +0.0133]$). The sign-flip randomization test for the primary comparison gives $p=0.13$. Only the comparisons with the popularity baseline remain clearly positive after adjustment.
+\input{test_paired.tex}
+
+\section{Per-seed test results}
+\input{test_seeds.tex}
+All runs use the locked configurations and identical test queries. The teacher checkpoint used by each distilled student has the same seed. Standard deviations in the main report describe variation over these three trained models, not uncertainty over new datasets or chronological splits.
+
+\section{Tuning budgets and the earlier student study}\label{sec:budget}
+Table~\ref{tab:budget} summarizes the selection runs for each role. The ordinary student's baseline settings come from an earlier Optuna TPE study of the ID-only student.\citep{akiba2019,bergstra2011} That study searched learning rate $\{0.0001,0.0003,0.0005,0.001\}$, dropout $\{0.1,\dots,0.5\}$, and weight decay $\{0,10^{-5},10^{-4},5\cdot10^{-4},10^{-3}\}$. It trained 20 configurations on seeds 0 and 4, retrained the top three and the previous default (0.0003, 0.2, 0) on seeds 5--6, and locked the winner (0.0005, 0.2, 0.001) before training seeds 7--9, for 51 runs on CPU. The winner's lead over the previous default on seeds 5--6 was only $+0.0002$ NDCG@10, and the two leading configurations from the first stage lost to the default on the new seeds. The refactored pipeline adopted the winner as the student's baseline, and confirmation again favored it: the student's seed-0 tuning leader (0.1507) fell to 0.1444 on seeds 1--2, below the baseline's 0.1457. For the teacher, no tuned setting beat the screening baseline on seed 0. The six seed-0 KD results span 0.1471--0.1518, and the top three differ by less than 0.001, below the KD students' between-seed validation SD (0.0018). Budgets are therefore not directly comparable: KD had the fewest runs, but it inherits a student configuration that was itself tuned more extensively.
+\begin{table}[ht]\centering\small
+\caption{Selection runs by role. Search trial 1 reuses the screening baseline.}\label{tab:budget}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Stage & Teacher & Ordinary student & Distilled student\\\midrule
+Screening (seed 0) & 2 architectures $\times$ 7 sets & 7 feature sets & inherits student\\
+Search (seed 0) & 8 Optuna TPE trials & 8 Optuna TPE trials & 6-point $\alpha\times T$ grid\\
+Confirmation (seeds 1--2) & 2 candidates & 3 candidates & 1 candidate\\
+Final (seeds 7--9) & 3 runs & 3 runs & 3 runs\\
+Training runs & 28 & 23 (+51 earlier) & 11\\
+Selected & baseline settings & baseline settings & $\alpha=0.5$, $T=1$\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Popularity groups and recommendation diversity}
+Table~\ref{tab:poppaired} gives paired differences for the popularity groups. The distilled student's advantage over both the ordinary student and the teacher is confined to head targets; less-popular differences are indistinguishable from zero. The distilled student's lists lie between the two other models: they contain fewer less-popular movies than the ordinary student's and more than the teacher's. Per seed, the distilled student recommends 185 distinct movies, the ordinary student 288, the teacher 190, and the popularity baseline 145; these are means over the three seeds and have no intervals. Its top-10 overlap with the matching teacher rises from 0.575 to 0.748. These observations are consistent with teacher supervision pulling the student toward the teacher's head-heavy ranking, as motivates stratified distillation,\citep{chen2022} but we did not test that mechanism.
+\input{popularity_paired.tex}
+
+\section{Temporal shift in context features}
+Table~\ref{tab:shift} compares the recency of each query's most recent input. Training examples usually follow the previous positive hour within a day, whereas evaluation queries are each user's first eligible hour after a global cutoff, often months later. The $\geq$365-day bin cannot occur in training because MovieLens 1M ratings begin in April 2000 and training ends in December 2000. Under weight decay, the students' embedding for that bin is exactly zero, the same as padding; the teacher, trained without weight decay, keeps its random initialization. The shift is not leakage. It means that context removal, evaluated on validation, may not predict the benefit of context on test, and it offers a possible alternative explanation for the post-peak decline in validation NDCG, which is usually attributed to overfitting. An in-period validation split would be needed to separate the two.
+\input{context_shift.tex}
+
+\section{Per-user outcomes and case studies}
+Cases were selected with rules fixed before test results were inspected: users are grouped on seed-averaged NDCG@10; a ``substantial'' difference is at least 0.10 and must hold in a majority of seeds; within each group, the median-position and most extreme users are shown. Cases are described without user identifiers, timestamps, or profile values.
+\begin{table}[ht]\centering\small
+\caption{Users per scenario on test (954 users; seed-averaged NDCG@10).}\label{tab:cases}
+\begin{tabular}{@{}lrr@{}}\toprule
+Scenario & Users & Share\\\midrule
+A. Distilled beats ordinary by $\geq$0.10 & 66 & 6.9\%\\
+B. Ordinary beats distilled by $\geq$0.10 & 32 & 3.4\%\\
+C. Neither student retrieves a target in any seed & 447 & 46.9\%\\
+C$^*$. No neural model retrieves a target in any seed & 432 & 45.3\%\\
+D1. Teacher beats both students by $\geq$0.10 & 24 & 2.5\%\\
+D2. Ordinary beats teacher by $\geq$0.10 & 66 & 6.9\%\\
+D3. Distilled beats teacher by $\geq$0.10 & 46 & 4.8\%\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Failure dominates.} For 45\% of test users, no neural model retrieves any target in any seed. These users have more less-popular targets than average (51\% versus 37\% of their targets). In case C$^*$-1, both targets are less-popular 2000 releases; every model ranks them between roughly 700 and 2,150, and the three neural top-10 lists largely coincide with the popularity list.
+
+\textbf{Helped and hurt cases mirror each other.} In case A-2, the single target is \emph{Almost Famous} (2000). The distilled student ranks it first in seeds 7 and 8 (NDCG 1.0, 1.0, 0.5), compared with 0.39, 0.39, and 0.63 for the ordinary student; its list resembles the teacher's list of recent releases. In case B-2, the target is \emph{Annie Hall} (1977). The ordinary student ranks it in the top 10 in every seed (1.0, 0.29, 0.63) with a list of older classics, whereas the distilled student ranks it 13th in the shown seed and, like the teacher, ranks 2000 releases first. In group B, the teacher's seed-averaged NDCG is 0.15 against the ordinary student's 0.34. A plausible but untested explanation is that teacher supervision pulls the student toward the teacher's preference for recent, popular releases, which helps users whose targets match it and hurts others.
+
+\textbf{Per-user gains are unstable.} Per-user distilled-minus-ordinary NDCG differences correlate only 0.14--0.39 between seeds. Sixty users gain in all three seeds and 41 lose in all three, compared with about 9 and 6 expected if seeds were independent. User-level benefit therefore has a stable component, but most users' outcomes change between retrainings.
+
+\begingroup\small\raggedright
+\setlength{\bibsep}{3pt plus 1pt}
+\bibliographystyle{unsrtnat}\bibliography{references}
+\endgroup
+\end{document}
