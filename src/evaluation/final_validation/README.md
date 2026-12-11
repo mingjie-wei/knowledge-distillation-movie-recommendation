@@ -58,7 +58,8 @@ The optional `--id-only-val reports/ordinary_student_hpo/tables/final_seed_resul
 ## Reports
 
 - [Final-model validation](../../../reports/final_model_validation/final_validation_report.md): saved audits, statistics, case studies, and figures.
-- [Project report v2](../../../reports/project_report/v2/): report and supplement incorporating paired test statistics.
+- [Current project report (v3)](../../../reports/project_report/v3/): revised report, supplement, and LaTeX source.
+- [Project report v2](../../../reports/project_report/v2/): earlier report with generated statistical tables.
 - Regenerate the version-2 LaTeX tables with `python -m src.evaluation.final_validation.report_v2_tables`. This writes into the version-2 report folder.
 
 The archived reports and `reproducibility.json` retain their original `experiments.final_validation` commands. For the current checkout, replace that module prefix with `src.evaluation.final_validation`. Their recorded results and source revision are unchanged.

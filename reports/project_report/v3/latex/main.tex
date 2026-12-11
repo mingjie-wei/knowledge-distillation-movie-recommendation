@@ -1,0 +1,253 @@
+\documentclass{article}
+\PassOptionsToPackage{super,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,microtype,enumitem,placeins}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setcitestyle{super,comma,open={},close={}}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\urlstyle{same}
+\renewcommand{\ttdefault}{pcr}
+\makeatletter
+\renewcommand{\@notice}{}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\stitle}[1]{\noindent\textbf{#1}\ }
+\hypersetup{pdftitle={Knowledge Distillation for Compact Sequential Movie Recommendation},pdfauthor={Farnoosh Memari, Yuqian Wang, Mingjie Wei}}
+\title{Knowledge Distillation for Compact\\Sequential Movie Recommendation}
+\author{Farnoosh Memari \quad Yuqian Wang \quad Mingjie Wei\\
+\normalfont Team 22, ECE 661\\\normalfont Duke University}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We test whether offline knowledge distillation improves a compact sequential movie recommender on MovieLens 1M. The task predicts positive ratings within a target UTC hour from earlier positive interactions, ranking a fixed catalog of 3,469 movies. We independently select features and training settings for a 688,056-parameter teacher and a 154,040-parameter ordinary student. A distilled student uses the ordinary student's configuration with observed-target supervision and frozen teacher predictions. Across three final seeds, it reaches test NDCG@10 of $0.1295\pm0.0028$ and Recall@10 of $0.1460\pm0.0029$, 2.9\% and 4.2\% above the ordinary student. NDCG is higher in all three seeds, but paired 95\% bootstrap intervals over 954 test users include zero (NDCG: $-0.8\%$ to $+6.8\%$; randomization $p=0.13$). The results suggest a modest gain without establishing one. Mean accuracy is also slightly above the teacher's with about 78\% fewer parameters, though single-query GPU latency improves only modestly. Observed gains over the ordinary student concentrate in popular movies; less-popular micro Recall remains below 1\%, while distinct recommended movies decrease from 288 to 185 per seed.
+\end{abstract}
+
+\section{Introduction}
+A sequential recommender uses a user's past interactions to rank items they are likely to choose next. Smaller models require less memory and fewer operations, but compression can hurt accuracy and does not always translate into faster measured inference. Knowledge distillation offers a way to recover quality: a larger teacher guides a smaller student during training, and the student runs on its own at test time~\citep{hinton2015distilling}.
+
+We run a controlled study of offline knowledge distillation under a global chronological split on MovieLens 1M. Our experiments address three questions:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \textbf{Quality:} Does teacher guidance improve accuracy over an identical student trained only on observed ratings?
+\item \textbf{Features and training:} Do teacher and student models choose the same added features, and how do their validation curves behave during training?
+\item \textbf{Popularity:} Do overall accuracy gains extend to less-popular movies, or do they concentrate in popular titles?
+\end{enumerate}
+We compare a popularity baseline, a teacher, an ordinary student, and a distilled student. The main study keeps the original training distribution without popularity weighting, resampling, or score adjustments.
+
+\section{Related Work}
+Self-Attentive Sequential Recommendation (SASRec) applies causal self-attention to learn which earlier interactions matter most when predicting the next item~\citep{kang2018self}. We adapt this backbone to predict groups of positively rated movies within a target hour and extend it with movie, user, and interaction features.
+
+Knowledge distillation transfers a teacher's soft probability distribution to a student~\citep{hinton2015distilling}. Unlike hard observed labels, which only identify the chosen items, soft probabilities also show which unrated alternatives the teacher considers more plausible. Ranking distillation applies teacher supervision to compact recommenders by focusing on top-ranked items~\citep{tang2018ranking}. We instead use temperature-scaled Kullback--Leibler (KL) divergence over the full set of eligible movies. Because Chen et al.~\citep{chen2023unbiased} showed that distillation can amplify popularity bias in recommender systems, we evaluate popular and less-popular targets separately alongside catalog coverage. To inspect how added features influence scores, we pair retrained feature-removal screening with Integrated Gradients (IG)~\citep{sundararajan2017axiomatic}.
+
+\section{Methodology}
+
+\subsection{Data and prediction task}
+We use MovieLens 1M, which contains 1,000,209 ratings from 6,040 users~\citep{harper2015movielens,grouplens_readme}. Ratings of four or five stars count as positive interactions. Timestamps record when ratings were entered rather than viewing order.
+
+\stitle{Chronological split.} We sort all ratings by timestamp before filtering positives, then set global cutoffs near the 80th and 90th percentiles of record count. Moving each cutoff to the end of its UTC hour produces roughly 80\% training, 10\% validation, and 10\% test records without splitting a user-hour across periods. Exact counts and eligibility funnels appear in Supplement Section~S1.
+
+\stitle{Catalog and sequences.} The frozen catalog contains all 3,469 movies with at least one positive training rating; item IDs start at 1, and 0 marks padding. Movies outside this catalog are dropped from inputs and targets. We group positive ratings by user and UTC hour. Each training example predicts one positive-rating hour from earlier positive hours, so a user's first positive hour provides history only. Inputs hold up to $L=50$ earlier positive ratings, ordered by hour and then movie ID, keeping the most recent 50 entries and left-padding shorter histories.
+
+\stitle{Evaluation queries and exclusions.} To enter validation or test, a user needs at least five positive training ratings and at least one eligible target in that held-out period. Each eligible user contributes one query: their earliest held-out hour containing an in-catalog positive movie they had not rated before. Every eligible positive movie in that hour forms the target set, giving 481 validation queries and 954 test queries. Test histories can include earlier validation interactions. During both training and evaluation, candidate masks exclude padding and every in-catalog movie the user rated before the target hour---including low ratings and movies that fell outside the 50-item input window. This protocol tests returning users on a fixed training catalog; it does not evaluate new users, new movies, or historical release dates during training.
+
+\subsection{Features and architectures}
+Table~\ref{tab:features} lists the five added feature groups. All vocabularies, category maps, and normalization statistics are fitted on training data or training-catalog metadata and kept fixed for validation and test. Historical context uses only information available strictly before each target hour.
+
+\begin{table}[!htbp]
+\centering
+\caption{Added feature groups. Item IDs and positional embeddings remain the sequence backbone.}
+\label{tab:features}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Group & Variables and representation \\
+\midrule
+Content & Normalized genre indicators, standardized release year, and a missing-year indicator. \\
+Profile & Categorical gender, age group, and occupation. \\
+Text & Lowercase title tokens without the trailing release year; learned token embeddings averaged and projected. \\
+Location & Exact ZIP codes; codes with fewer than five training users are grouped as rare, plus a separate unseen code. \\
+Context & Past rating strength (4 or 5), binned hour recency, binned gap since the previous positive hour, and whether that past hour had one or multiple positives. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Content and title projections are added to both history-item and candidate-item embeddings. Context is added to history embeddings. Profile and location projections are added to the final sequence representation before dot-product scoring over the catalog. The selected teacher uses hidden size 128, two attention blocks, and one head; a larger screened alternative uses size 256, three blocks, and two heads. Both students use hidden size 32, one block, and one head. Independent screening selects profile, text, location, and context (dropping content) for the teacher, and all five groups for the ordinary student. The distilled student inherits the ordinary student's exact architecture and features.
+
+\subsection{Training objectives}
+For a training query $q$, let $Y_q$ be its positive target set and $p_{\theta}(i \mid q)$ the fitted model's softmax probability over unmasked catalog items. The teacher and ordinary student minimize multi-target cross-entropy, averaged over targets in each hour and over the $B$ queries in a batch:
+\begin{equation}
+\mathcal{L}_{\mathrm{CE}} = -\frac{1}{B}\sum_{q=1}^{B}\frac{1}{|Y_q|}\sum_{i \in Y_q} \log p_{\theta}(i \mid q).
+\label{eq:ce}
+\end{equation}
+During distillation, we freeze the trained teacher and score each training query under the same candidate mask. With temperature $T$, logits $z_T$ and $z_S$, and softmax $\sigma$, the distilled student minimizes
+\begin{equation}
+\mathcal{L}_{\mathrm{KD}} = \alpha\,\mathcal{L}_{\mathrm{CE}} + (1 - \alpha)\,T^2 \frac{1}{B}\sum_{q=1}^{B}\mathrm{KL}\!\left(\sigma(z_{T,q}/T) \,\|\, \sigma(z_{S,q}/T)\right).
+\label{eq:kd}
+\end{equation}
+Here $\alpha$ weights observed targets, $1-\alpha$ weights teacher guidance, and $T$ controls how smooth the probability distributions are. Selection chooses $\alpha = 0.5$ and $T = 1$.
+
+\section{Experimental Setup}
+
+\subsection{Model selection and final training}
+Teacher and ordinary-student selection are independent; distillation reuses the locked student configuration. Table~\ref{tab:workflow} summarizes the stages. Each role's eight-trial Optuna TPE search\citep{akiba2019optuna,bergstra2011algorithms} considers learning rate $\{0.0003,0.0005,0.001\}$, dropout $\{0.1,0.2,0.4\}$, and weight decay $\{0,0.001\}$. Confirmation compares the two best tuned settings and the screening baseline after deduplication.
+
+Confirmation retains baseline optimizer settings for both roles: $(\text{LR},\text{dropout},\text{WD})=(0.0003,0.2,0)$ for the teacher and $(0.0005,0.2,0.001)$ for the student. The latter originated in an earlier 51-run ID-only study. KD searches $\alpha\in\{0.3,0.5,0.7\}$ and $T\in\{1,2\}$; its top three seed-0 results differ by less than 0.001 NDCG. Only the winner is confirmed, so the chosen settings are weakly separated. Full configurations, budgets, and selection evidence appear in Supplement Sections~S2--S3.
+
+\begin{table}[!htbp]
+\centering
+\caption{Model-selection and final-training workflow. Teacher and ordinary-student confirmation ranks finalists by mean validation NDCG@10 on seeds 1--2; KD confirmation reruns only the single seed-0 winner. Search trials reuse cached screening fits.}
+\label{tab:workflow}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}p{0.70in}YYYp{0.34in}@{}}
+\toprule
+Stage & Teacher & Ordinary student & Distilled student & Seeds \\
+\midrule
+Screening & 2 architectures $\times$ 7 feature sets & 7 feature sets & Inherits selected student & 0 \\
+Tuning & 8 TPE trials across top 2 candidates & 8 TPE trials across top 2 candidates & 6-point $(\alpha, T)$ grid & 0 \\
+Confirmation & 2 candidates & 3 candidates & Single seed-0 winner & 1--2 \\
+Final training & Locked configuration & Locked configuration & Locked; matching teacher seed & 7--9 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All neural runs use Adam, batch size 128, up to 200 epochs, and early stopping after 20 epochs without validation NDCG@10 improvement, keeping each run's best validation checkpoint. Seeds control initialization, dropout, and batch order on the fixed split; CUDA attention reported nondeterminism, so runs are not bitwise deterministic. Test evaluation follows configuration locking; later audits rescore the same checkpoints without changing the models.
+
+\subsection{Evaluation and uncertainty}
+\stitle{Ranking quality.} Overall Recall@10 is the user-averaged fraction of target movies retrieved in the top 10. NDCG@10 uses binary relevance with logarithmic rank discount, normalized by the ideal top-10 ranking. Reported mean $\pm$ SD captures sample variation across final seeds 7--9. The popularity baseline ranks unmasked catalog items by positive training counts.
+
+\stitle{Primary comparison.} Every test comparison is paired on the same 954 users. Our primary comparison is distilled minus ordinary student NDCG@10. We average each user's score across seeds 7--9 and compute 95\% percentile-bootstrap intervals (10,000 resamples)~\citep{efron1993bootstrap}, paired with a sign-flip randomization test. A two-stage bootstrap also resamples seeds. Complete secondary comparisons, Bonferroni-adjusted intervals, and per-seed intervals appear in Supplement Section~S4.
+
+\stitle{Popularity and coverage.} Head movies are the top 20\% of the training catalog by positive training count; the remaining 80\% are less popular. Group metrics use the same full-catalog top-10 lists, averaging over eligible users (macro) or dividing total group hits by total group targets (micro Recall). Teacher overlap is the fraction of top-10 recommendations shared with the matching-seed teacher. Distinct recommended movies count unique items appearing in top-10 lists per seed.
+
+\subsection{Efficiency measurement}
+We benchmark single-query inference in \texttt{float32} on a Tesla T4 GPU using 50 warm-up passes and 300 synchronized timed passes on preloaded tensors, covering the forward pass, exclusion masking, and top-10 selection. As detailed in Supplement Section~S7, p95 latency reflects repetition noise on one preloaded query rather than variation across test users. Reported latencies average the three per-seed medians and p95 values. MACs are analytical estimates, and training times measure final-run training batches only, excluding validation and selection search.
+
+\section{Results and Discussion}
+
+\subsection{Recommendation quality and uncertainty}
+Table~\ref{tab:overall} reports test accuracy on 954 queries. All neural models exceed popularity by 62--68\% in NDCG@10. KD has the highest means, exceeding the ordinary student by 0.0037 (+2.9\%) NDCG and 0.0059 (+4.2\%) Recall. NDCG is higher in all three final seeds; Recall is higher in two.
+
+\begin{table}[!htbp]
+\centering
+\caption{Held-out test results on 954 queries: mean $\pm$ sample SD over final seeds 7--9 (popularity is deterministic).}
+\label{tab:overall}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & NDCG@10 & Recall@10 & Teacher overlap \\
+\midrule
+Popularity & $0.0768$ & $0.0603$ & --- \\
+Teacher & $0.1246 \pm 0.0025$ & $0.1385 \pm 0.0015$ & $1.0000$ \\
+Ordinary student & $0.1258 \pm 0.0024$ & $0.1401 \pm 0.0071$ & $0.5746 \pm 0.0327$ \\
+Distilled student & $0.1295 \pm 0.0028$ & $0.1460 \pm 0.0029$ & $0.7483 \pm 0.0073$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gain remains uncertain. The primary user-bootstrap 95\% NDCG interval is $[-0.0010,+0.0085]$ ($-0.8\%$ to $+6.8\%$), with randomization $p=0.13$; the Recall interval $[-0.0020,+0.0139]$ also includes zero. The test data are consistent with a modest benefit but do not establish one. Two-stage intervals also include zero. KD's mean advantage over the teacher is not robust to seed resampling or adjustment for secondary comparisons. Complete intervals, per-seed results, and exploratory validation comparisons appear in Supplement Section~S4.
+
+\subsection{Model size and measured efficiency}
+Table~\ref{tab:efficiency} shows three practical findings:
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Smaller model.} Both students use about 78\% fewer parameters and 76\% fewer estimated MACs than the teacher. Their checkpoint files are about 62\% smaller.
+\item \textbf{Modest latency change.} Median latency falls from $2.90$~ms to $2.68$--$2.74$~ms. The students share an inference architecture; their small timing difference should not be interpreted as an inherent KD cost. Runtime bottlenecks were not profiled.
+\item \textbf{Additional training time.} KD uses $17.6$ more training-batch seconds per final seed. This combines teacher forward passes and differing training durations; teacher training is an additional cost if no teacher is available. Supplement Section~S7 details the timing scope.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Model size and efficiency on a Tesla T4 GPU. Checkpoint sizes use MiB ($2^{20}$ bytes); latencies and training-batch times average across final seeds 7--9.}
+\label{tab:efficiency}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & Parameters & MiB & MACs (M) & Median ms & p95 ms & Train s \\
+\midrule
+Teacher & 688,056 & 3.30 & 15.21 & 2.90 & 3.78 & 52.3 \\
+Ordinary student & 154,040 & 1.26 & 3.71 & 2.68 & 3.63 & 62.3 \\
+Distilled student & 154,040 & 1.26 & 3.71 & 2.74 & 3.77 & 79.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Learning dynamics and feature evidence}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/learning_curves.png}
+\caption{Final-seed training loss and validation NDCG@10 across epochs (one curve per seed 7--9). Training losses are not directly comparable between KD and ordinary/teacher runs because their objectives differ.}
+\label{fig:curves}
+\end{figure}
+
+\stitle{Learning dynamics.} The teacher's validation NDCG peaks at epochs 6--8, then declines while training loss keeps falling (Figure~\ref{fig:curves}). Ordinary students peak at epochs 9--18 with a milder decline; KD peaks at epochs 9--24 and generally maintains higher validation scores. This is consistent with overfitting under a shifted validation distribution. KD's behavior may reflect regularization from teacher supervision, but one split cannot establish that mechanism. Teacher--student comparisons also differ in architecture, features, and optimizer settings. Early stopping preserves each run's best validation checkpoint.
+
+\stitle{Feature-removal evidence.} In seed-0 screening (Supplement Section~S2), removing \emph{context} hurts both selected architectures the most: validation NDCG@10 falls from $0.1442$ to $0.1300$ for the teacher and from $0.1436$ to $0.1351$ for the ordinary student. Removing \emph{content} raises the teacher to $0.1481$, while the student scores highest with all five groups. These single-seed checks guide feature selection rather than proving that any group helps universally.
+
+\stitle{Temporal generalization.} The most recent input is less than one day old in 66.3\% of training examples, but at least 30 days old in 83.9\% of test queries. A recency bin absent from training contains 13.9\% of test history positions. This is not leakage, but validation feature gains may not carry over to test (Supplement Section~S5).
+
+\stitle{Score attribution.} IG on 100 balanced validation queries examines how added features contribute to scores. Its values depend on score scale and reference choice; they do not show causal accuracy gains or cross-model importance rankings. Supplement Section~S5 gives the procedure, attribution table, and diagnostics.
+
+\subsection{Popularity and recommendation coverage}
+The test set contains 6,031 head-target occurrences across 776 users and 2,382 less-popular targets across 670 users (users can appear in both groups). Table~\ref{tab:popularity} shows that the observed gains over the ordinary student are concentrated in popular movies. Relative to the ordinary student, KD raises head NDCG@10 by $+0.0080$ (exploratory, unadjusted paired 95\% CI $[+0.0016, +0.0145]$), while less-popular NDCG shifts by $-0.0003$ ($[-0.0021, +0.0016]$), indistinguishable from zero.
+
+\begin{table}[!htbp]
+\centering
+\caption{Test popularity and coverage, averaged over final seeds. LP: less popular; LP share: fraction of top-10 slots; Movies: distinct recommended items per seed. Full metrics appear in Supplement Section~S6.}
+\label{tab:popularity}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Head NDCG & LP NDCG & LP micro Recall & LP share & Movies \\
+\midrule
+Popularity & 0.0998 & 0.0000 & 0.0000 & 0.000 & 145 \\
+Teacher & 0.1743 & 0.0048 & 0.0071 & 0.047 & 190 \\
+Ordinary student & 0.1740 & 0.0058 & 0.0080 & 0.072 & 288 \\
+Distilled student & 0.1820 & 0.0055 & 0.0077 & 0.063 & 185 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+KD recommends fewer distinct movies per seed (185 vs.\ 288 for the ordinary student; teacher: 190) and raises teacher overlap from 57.5\% to 74.8\%. Less-popular items occupy 0.85 percentage points fewer top-10 slots (exploratory, unadjusted 95\% CI $[-1.22,-0.49]$). These patterns are consistent with inheriting some teacher popularity bias,\citep{chen2023unbiased} without establishing its cause.
+
+Both students retrieve about 645 targets per seed, with less-popular micro Recall below 1\%. Macro Recall can rise when hits shift toward users with smaller target sets; NDCG also rewards higher ranks. Group metrics use different eligible users and normalizations, so they do not add up to overall NDCG. Supplement Section~S6 gives full group metrics and concrete cases.
+
+\subsection{Limitations}
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Selection and uncertainty.} All conclusions rest on one chronological split and three final seeds, so bootstrap intervals mainly reflect user sampling. Search budgets differed across roles, and KD's $(\alpha, T)$ was picked on one seed without multi-candidate confirmation.
+\item \textbf{Evaluation scope.} The study covers one dataset, returning users on a fixed catalog (no cold-start users or items), and a single T4 GPU without runtime bottleneck profiling.
+\item \textbf{Interpretive scope.} We did not evaluate an ID-only model on test, so test metrics do not isolate the added features' contribution. Exploratory checks reuse validation, and attribution or popularity patterns do not prove causal mechanisms.
+\end{itemize}
+
+\section{Conclusion}
+Distillation raised mean student test NDCG@10 by 2.9\% and Recall@10 by 4.2\% without adding parameters. NDCG was higher in all three seeds, but paired intervals include zero, leaving the benefit uncertain. The student uses about 78\% fewer parameters than the teacher, with modest latency improvement. Observed gains concentrate in popular movies; less-popular retrieval remains weak and coverage narrows. Future work should test popularity-aware objectives and additional datasets, splits, and hardware.
+
+\noindent\textbf{Code.} \url{https://github.com/mingjie-wei/knowledge-distillation-movie-recommendation}.
+
+\noindent\textbf{AI assistance.} AI assistants supported code review, analysis checks, writing, and LaTeX preparation. The authors are responsible for the final submission.
+
+\clearpage
+\begin{thebibliography}{10}
+\bibitem{hinton2015distilling} Geoffrey Hinton, Oriol Vinyals, and Jeff Dean. Distilling the knowledge in a neural network. \emph{arXiv:1503.02531}, 2015. \url{https://arxiv.org/abs/1503.02531}.
+\bibitem{kang2018self} Wang-Cheng Kang and Julian McAuley. Self-attentive sequential recommendation. In \emph{IEEE International Conference on Data Mining (ICDM)}, 2018. \url{https://arxiv.org/abs/1808.09781}.
+\bibitem{tang2018ranking} Jiaxi Tang and Ke Wang. Ranking distillation: Learning compact ranking models with high performance for recommender system. In \emph{ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2018. \url{https://arxiv.org/abs/1809.07428}.
+\bibitem{chen2023unbiased} Gang Chen, Jiawei Chen, Fuli Feng, Sheng Zhou, and Xiangnan He. Unbiased knowledge distillation for recommendation. In \emph{Proceedings of the Sixteenth ACM International Conference on Web Search and Data Mining (WSDM)}, pages 976--984, 2023. \url{https://arxiv.org/abs/2211.14729}.
+\bibitem{sundararajan2017axiomatic} Mukund Sundararajan, Ankur Taly, and Qiqi Yan. Axiomatic attribution for deep networks. In \emph{Proceedings of the 34th International Conference on Machine Learning (ICML)}, pages 3319--3328, 2017. \url{https://proceedings.mlr.press/v70/sundararajan17a.html}.
+\bibitem{harper2015movielens} F. Maxwell Harper and Joseph A. Konstan. The MovieLens datasets: History and context. \emph{ACM Transactions on Interactive Intelligent Systems}, 5(4):Article 19, 2015. \url{https://doi.org/10.1145/2827872}.
+\bibitem{grouplens_readme} GroupLens Research. MovieLens 1M dataset: Readme. University of Minnesota, undated. \url{https://files.grouplens.org/datasets/movielens/ml-1m-README.txt}.
+\bibitem{akiba2019optuna} Takuya Akiba, Shotaro Sano, Toshihiko Yanase, Takeru Ohta, and Masanori Koyama. Optuna: A next-generation hyperparameter optimization framework. In \emph{ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2019. \url{https://arxiv.org/abs/1907.10902}.
+\bibitem{bergstra2011algorithms} James Bergstra, R\'emi Bardenet, Yoshua Bengio, and Bal\'azs K\'egl. Algorithms for hyper-parameter optimization. In \emph{Advances in Neural Information Processing Systems 24}, 2011.
+\bibitem{efron1993bootstrap} Bradley Efron and Robert J. Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\end{thebibliography}
+
+\end{document}

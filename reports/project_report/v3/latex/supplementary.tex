@@ -1,0 +1,557 @@
+\documentclass{article}
+\PassOptionsToPackage{super,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,tabularx,array,amsmath,amssymb,microtype,graphicx}
+\usepackage[section]{placeins}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setcitestyle{super,comma,open={},close={}}
+\urlstyle{same}
+\renewcommand{\ttdefault}{pcr}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\makeatletter\renewcommand{\@notice}{}\makeatother
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\newcommand{\stitle}[1]{\smallskip\noindent\textbf{#1}\ }
+\title{Supplementary Material\\Knowledge Distillation for Compact Sequential Movie Recommendation}
+\author{Farnoosh Memari \quad Yuqian Wang \quad Mingjie Wei\\Team 22, ECE 661, Duke University}
+\date{}
+\begin{document}
+\maketitle\thispagestyle{plain}
+
+
+\section{Data Construction, Eligibility, and Verification}
+
+\subsection{Chronological split and query construction}
+Table~\ref{tab:s_data} shows how MovieLens 1M's 1,000,209 ratings turn into supervised training examples and held-out evaluation queries. All records are sorted by timestamp before filtering positive ratings ($\ge 4$ stars), and the 80th/90th-percentile cutoffs move to the end of their UTC hours so no user-hour splits across periods.
+The exclusive split boundaries are 2000-12-02 15:00:00 UTC for training and 2000-12-30 00:00:00 UTC for validation.
+
+\begin{table}[htbp]
+\centering
+\caption{Split and query-construction summary from the locked data manifest. Training rows are supervised examples; each held-out query belongs to one eligible user.}
+\label{tab:s_data}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Quantity & Training & Validation & Test \\
+\midrule
+All-rating records & 800,261 & 99,961 & 99,987 \\
+Prediction examples / queries & 10,532 & 481 & 954 \\
+Target occurrences & 274,397 & 5,295 & 8,413 \\
+Median targets per example / query & 12 & 3 & 3 \\
+Examples / queries with multiple targets & 84.5\% & 66.5\% & 70.3\% \\
+Histories truncated at $L=50$ & 62.5\% & 78.0\% & 74.7\% \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\stitle{Training users vs.\ examples.} The 10,532 training examples come from 3,572 users who have at least two distinct positive-rating UTC hours during training. Users with only one positive training hour supply history context for later evaluation, but they cannot form a training pair because no earlier positive hour precedes their sole hour.
+
+\stitle{Test eligibility funnel.} Of 1,188 users with at least one positive rating in the test period, 232 are dropped for having fewer than five positive training ratings and 2 are dropped for having no eligible unrated in-catalog positive target, leaving 954 test queries. Validation applies the same rule: 1,105 users have a positive rating in its period, and 624 have fewer than five positive training ratings, leaving 481 queries.
+
+\stitle{Input vs.\ exclusion example.} Suppose a user rated movie A positively, movie B negatively (1--3 stars), and movie C positively before the target hour. The model input contains only positive interactions $[\text{A}, \text{C}]$, while the candidate mask excludes all three previously rated items $\{\text{A}, \text{B}, \text{C}\}$. Any older rated movie that falls outside the 50-item input window still stays masked from candidates.
+
+\subsection{Implementation verification}
+The committed audits of the completed experiment checked data boundaries, historical feature alignment, and artifact hashes (Table~\ref{tab:s_audits}). These checks verified that every history entry strictly precedes its target hour, prior low-rated and out-of-window catalog movies stay excluded, feature mappings fit only on training data or catalog metadata, both students share identical architecture and features, and all nine final checkpoints match their saved configuration recipes and hashes.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of committed implementation-verification audits. These are checks of the completed data and final artifacts.}
+\label{tab:s_audits}
+\small
+\begin{tabularx}{\linewidth}{@{}XX@{}}
+\toprule
+Verification area & Recorded audit result \\
+\midrule
+Independent data reconstruction and protocol checks & 59 / 59 checks passed \\
+Historical feature reconstruction & 476,561 positions: 412,343 training, 21,717 validation, 42,501 test \\
+Feature mismatches and audited temporal leakage violations & 0 detected \\
+Artifact, configuration, and checkpoint checks & 64 / 64 checks passed \\
+Final-model provenance & Saved hashes and locked configurations match all 9 checkpoints \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\section{Architectures, Features, and Complete Screening}
+
+Table~\ref{tab:s_configs} lists the locked settings trained on final seeds 7--9.
+
+\begin{table}[htbp]
+\centering
+\caption{Locked final model configurations trained on seeds 7--9. All five groups are content, profile, text, location, and interaction context.}
+\label{tab:s_configs}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.26\linewidth}YYY@{}}
+\toprule
+Setting & Teacher & Ordinary student & Distilled student \\
+\midrule
+Hidden size / blocks / heads & 128 / 2 / 1 & 32 / 1 / 1 & 32 / 1 / 1 \\
+Parameters & 688,056 & 154,040 & 154,040 \\
+Feature groups & Profile, text, location, context & All five & All five \\
+Learning rate & $0.0003$ & $0.0005$ & $0.0005$ \\
+Dropout & $0.2$ & $0.2$ & $0.2$ \\
+Weight decay & $0$ & $0.001$ & $0.001$ \\
+Distillation $(\alpha,T)$ & --- & --- & $(0.5,1)$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+Table~\ref{tab:s_screening} shows the complete seed-0 validation screening across both teacher sizes (128/2/1 and 256/3/2) and the compact student (32/1/1). Optimizer settings stay fixed within each role (teacher: LR $0.0003$, dropout $0.2$, WD $0$; student: LR $0.0005$, dropout $0.2$, WD $0.001$). These runs isolate single-group removals within a role on seed 0 rather than isolating architecture alone across roles.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete seed-0 validation screening. Each cell is NDCG@10 / Recall@10; architecture labels give hidden size / blocks / heads. The best NDCG within each architecture is bold.}
+\label{tab:s_screening}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}YYY@{}}
+\toprule
+Feature set & \shortstack{Teacher\\(128 / 2 / 1)} & \shortstack{Teacher\\(256 / 3 / 2)} & \shortstack{Student\\(32 / 1 / 1)} \\
+\midrule
+All five groups & 0.1442 / 0.1559 & 0.1402 / 0.1587 & \textbf{0.1436} / 0.1619 \\
+Without content & \textbf{0.1481} / 0.1749 & \textbf{0.1467} / 0.1508 & 0.1417 / 0.1636 \\
+Without profile & 0.1442 / 0.1551 & 0.1398 / 0.1599 & 0.1424 / 0.1526 \\
+Without location & 0.1431 / 0.1541 & 0.1386 / 0.1569 & 0.1433 / 0.1637 \\
+Without text & 0.1420 / 0.1519 & 0.1409 / 0.1598 & 0.1432 / 0.1599 \\
+Without context & 0.1300 / 0.1239 & 0.1274 / 0.1285 & 0.1351 / 0.1399 \\
+ID-only & 0.1313 / 0.1360 & 0.1336 / 0.1305 & 0.1383 / 0.1419 \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\section{Hyperparameter Selection, Confirmation, and Development History}
+
+\subsection{Selection budgets and confirmation outcomes}
+Table~\ref{tab:s_budgets} counts unique model-training runs per role. Search trials reuse cached screening fits when configurations match. The teacher's eight trials add seven fits, and the ordinary student's eight trials add six; their final-pipeline totals are therefore $14+7+4+3=28$ and $7+6+6+3=22$ unique fits, respectively. Budgets are not directly comparable across roles: KD used the fewest search runs, but inherited a student configuration tuned more extensively.
+
+\begin{table}[htbp]
+\centering
+\caption{Selection budgets and unique training fits by role. Trial counts include reused fits; totals count actual model training. The earlier ID-only study is separate.}
+\label{tab:s_budgets}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.29\linewidth}YYY@{}}
+\toprule
+Stage & Teacher & Ordinary student & Distilled student \\
+\midrule
+Screening (seed 0) & $2\times7=14$ fits & 7 feature sets & Inherits student \\
+Search (seed 0) & 8 trials; 7 new fits & 8 trials; 6 new fits & 6 $(\alpha,T)$ fits \\
+Confirmation (seeds 1--2) & 2 candidates; 4 fits & 3 candidates; 6 fits & 1 candidate; 2 fits \\
+Final (seeds 7--9) & 3 fits & 3 fits & 3 fits \\
+Unique training fits & 28 & 22 (+51 earlier) & 11 \\
+Selected setting & Baseline & Baseline & $\alpha=0.5$, $T=1$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+Table~\ref{tab:s_student_conf} shows why multi-seed confirmation mattered: the ordinary student that led on seed 0 ($0.1507$) fell below the baseline on confirmation seeds 1--2 ($0.1444$ vs.\ $0.1457$). For the teacher, no tuned setting beat the screening baseline even on seed 0. Table~\ref{tab:s_kd_grid} gives the complete seed-0 KD grid. The top three settings span less than $0.001$ NDCG@10---smaller than KD's between-seed validation SD ($0.0018$)---so $\alpha$ and $T$ are weakly separated. Only the seed-0 winner ($\alpha=0.5, T=1$) was rerun on seeds 1--2.
+
+\begin{table}[htbp]
+\centering
+\caption{Ordinary-student validation confirmation. LR is learning rate, drop is dropout, and WD is weight decay. Confirmation means use seeds 1--2.}
+\label{tab:s_student_conf}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.49\linewidth}YYY@{}}
+\toprule
+Candidate & Seed 0 & Confirmation mean & Decision \\
+\midrule
+All features; baseline\newline LR $0.0005$, drop $0.2$, WD $0.001$ & 0.1436 & \textbf{0.1457} & Selected \\
+Without location;\newline LR $0.001$, drop $0.1$, WD $0.001$ & \textbf{0.1507} & 0.1444 & Not selected \\
+All features;\newline LR $0.001$, drop $0.1$, WD $0$ & 0.1468 & 0.1425 & Not selected \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Seed-0 validation NDCG@10 across the six-point $(\alpha, T)$ distillation grid. Only the seed-0 leader ($\alpha=0.5, T=1$) received confirmation on seeds 1--2.}
+\label{tab:s_kd_grid}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Observed-target weight $\alpha$ & $T = 1$ val NDCG@10 & $T = 2$ val NDCG@10 \\
+\midrule
+$0.3$ & 0.148568 & 0.148301 \\
+$0.5$ & \textbf{0.151805} & 0.150855 \\
+$0.7$ & 0.150824 & 0.147114 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Development history: earlier 51-run ID-only student study}
+The student's baseline optimizer settings ($0.0005, 0.2, 0.001$) came from an earlier Optuna TPE study~\cite{akiba2019optuna,bergstra2011algorithms} on the ID-only student run before the final refactored pipeline. That study searched learning rate $\{0.0001, 0.0003, 0.0005, 0.001\}$, dropout $\{0.1, \dots, 0.5\}$, and weight decay $\{0,10^{-5},10^{-4},5\!\times\!10^{-4},10^{-3}\}$. It trained 20 settings on seeds 0 and 4, retested the top three plus the prior default $(0.0003, 0.2, 0)$ on seeds 5--6, and trained the locked winner on seeds 7--9 (51 total runs, all on CPU). On seeds 5--6, the winning setting beat the old default by only $+0.0002$ NDCG@10, while the two first-stage leaders lost to the default. Those earlier runs stay separate from the final experiment.
+
+\section{Complete Final Results and Uncertainty}
+
+Table~\ref{tab:s_val_ci} gives exploratory paired differences on the 481 validation users; because validation guided model selection, these numbers are descriptive, and the NDCG interval crosses zero once seed resampling is included. Tables~\ref{tab:s_test_seed_diffs} and~\ref{tab:s_test_ci} report all paired test comparisons on the 954 test users: per-seed differences, user-clustered 95\% CIs, two-stage (seeds+users) CIs, and Bonferroni-adjusted (99.55\%) intervals across the 11 secondary comparisons. Table~\ref{tab:s_per_seed} lists the raw per-seed test metrics. Only seed 8's per-seed distilled-minus-ordinary NDCG interval excludes zero ($[+0.0007,+0.0133]$); the primary paired sign-flip randomization test gives $p=0.13$. Only comparisons with the popularity baseline remain clearly positive after multiplicity adjustment.
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory validation KD-minus-ordinary-student differences and 95\% bootstrap CIs (481 users).}
+\label{tab:s_val_ci}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Metric & Resampling scheme & Mean diff. & Lower & Upper \\
+\midrule
+NDCG@10 & Users, seed-averaged & $+0.008764$ & $+0.000975$ & $+0.017127$ \\
+NDCG@10 & Two-stage (seeds + users) & $+0.008764$ & $-0.000171$ & $+0.018156$ \\
+Recall@10 & Users, seed-averaged & $+0.017451$ & $+0.005989$ & $+0.029887$ \\
+Recall@10 & Two-stage (seeds + users) & $+0.017451$ & $+0.003957$ & $+0.032113$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Paired test mean differences by final seed on the same 954 users. Distilled-minus-ordinary NDCG@10 is the primary comparison.}
+\label{tab:s_test_seed_diffs}
+\small
+\begin{tabularx}{\linewidth}{@{}Xlrrr@{}}
+\toprule
+Comparison & Metric & Seed 7 & Seed 8 & Seed 9 \\
+\midrule
+Distilled $-$ ordinary & NDCG@10 & $+0.0019$ & $+0.0069$ & $+0.0023$ \\
+ & Recall@10 & $+0.0043$ & $+0.0163$ & $-0.0028$ \\
+\addlinespace[2pt]
+Distilled $-$ teacher & NDCG@10 & $+0.0032$ & $+0.0081$ & $+0.0033$ \\
+ & Recall@10 & $+0.0091$ & $+0.0108$ & $+0.0024$ \\
+\addlinespace[2pt]
+Ordinary $-$ teacher & NDCG@10 & $+0.0014$ & $+0.0012$ & $+0.0010$ \\
+ & Recall@10 & $+0.0048$ & $-0.0055$ & $+0.0052$ \\
+\addlinespace[2pt]
+Teacher $-$ popularity & NDCG@10 & $+0.0461$ & $+0.0465$ & $+0.0506$ \\
+ & Recall@10 & $+0.0775$ & $+0.0772$ & $+0.0799$ \\
+\addlinespace[2pt]
+Ordinary $-$ popularity & NDCG@10 & $+0.0475$ & $+0.0477$ & $+0.0517$ \\
+ & Recall@10 & $+0.0823$ & $+0.0717$ & $+0.0852$ \\
+\addlinespace[2pt]
+Distilled $-$ popularity & NDCG@10 & $+0.0494$ & $+0.0546$ & $+0.0539$ \\
+ & Recall@10 & $+0.0866$ & $+0.0880$ & $+0.0824$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Paired test intervals from 10,000 resamples (seed 661). Users: seed-averaged, user-resampled 95\% intervals. Seeds+users: two-stage 95\% intervals. Adjusted: 99.55\% user-resampled intervals for the 11 secondary comparisons.}
+\label{tab:s_test_ci}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.27\linewidth}YYY@{}}
+\toprule
+Comparison & Users & Seeds+users & Adjusted \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{NDCG@10}} \\
+Distilled $-$ ordinary & $[-0.0010,\,+0.0085]$ & $[-0.0026,\,+0.0097]$ & Primary \\
+Distilled $-$ teacher & $[+0.0011,\,+0.0087]$ & $[-0.0002,\,+0.0101]$ & $[-0.0005,\,+0.0105]$ \\
+Ordinary $-$ teacher & $[-0.0044,\,+0.0069]$ & $[-0.0053,\,+0.0076]$ & $[-0.0069,\,+0.0096]$ \\
+Teacher $-$ popularity & $[+0.0342,\,+0.0613]$ & $[+0.0339,\,+0.0619]$ & $[+0.0280,\,+0.0675]$ \\
+Ordinary $-$ popularity & $[+0.0351,\,+0.0627]$ & $[+0.0349,\,+0.0633]$ & $[+0.0293,\,+0.0691]$ \\
+Distilled $-$ popularity & $[+0.0380,\,+0.0673]$ & $[+0.0376,\,+0.0676]$ & $[+0.0320,\,+0.0736]$ \\
+\addlinespace[4pt]
+\multicolumn{4}{@{}l}{\textbf{Recall@10}} \\
+Distilled $-$ ordinary & $[-0.0020,\,+0.0139]$ & $[-0.0062,\,+0.0194]$ & $[-0.0059,\,+0.0177]$ \\
+Distilled $-$ teacher & $[+0.0017,\,+0.0135]$ & $[-0.0002,\,+0.0157]$ & $[-0.0009,\,+0.0162]$ \\
+Ordinary $-$ teacher & $[-0.0072,\,+0.0103]$ & $[-0.0099,\,+0.0131]$ & $[-0.0111,\,+0.0153]$ \\
+Teacher $-$ popularity & $[+0.0619,\,+0.0950]$ & $[+0.0615,\,+0.0954]$ & $[+0.0550,\,+0.1025]$ \\
+Ordinary $-$ popularity & $[+0.0639,\,+0.0955]$ & $[+0.0621,\,+0.0977]$ & $[+0.0571,\,+0.1031]$ \\
+Distilled $-$ popularity & $[+0.0681,\,+0.1033]$ & $[+0.0675,\,+0.1037]$ & $[+0.0608,\,+0.1121]$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Held-out test metrics on 954 queries. Each distilled run uses the teacher checkpoint with the same seed. The popularity baseline is deterministic.}
+\label{tab:s_per_seed}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Model & Seed & NDCG@10 & Recall@10 \\
+\midrule
+Teacher & 7 & 0.1230 & 0.1378 \\
+ & 8 & 0.1233 & 0.1375 \\
+ & 9 & 0.1275 & 0.1403 \\
+\addlinespace[2pt]
+Ordinary student & 7 & 0.1243 & 0.1426 \\
+ & 8 & 0.1245 & 0.1320 \\
+ & 9 & 0.1285 & 0.1455 \\
+\addlinespace[2pt]
+Distilled student & 7 & 0.1262 & 0.1469 \\
+ & 8 & 0.1314 & 0.1483 \\
+ & 9 & 0.1308 & 0.1427 \\
+\addlinespace[2pt]
+Popularity & --- & 0.0768 & 0.0603 \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+For the primary comparison, seed-averaged NDCG is higher with KD for 241 users (25.3\%), lower for 243 (25.5\%), and tied for 470 (49.3\%). The 447 shared-failure users have zero NDCG for both students in all three seeds. Recall's across-seed sample SD is 0.0071 for the ordinary student and 0.0029 for KD. These SDs describe variation among the three trained models, not uncertainty over new datasets or chronological splits.
+
+\section{Learning Dynamics, Temporal Shift, and Attribution Diagnostics}
+
+\subsection{Temporal shift in context features}
+Table~\ref{tab:s_shift} shows how the recency of each query's most recent input shifts across splits. Training examples usually follow the prior positive hour within a day, whereas held-out queries are each user's first eligible hour after a global cutoff, often months later. Because MovieLens 1M starts in April 2000 and training ends in December 2000, the $\ge 365$-day recency bin never appears in training. That unused embedding row receives no data-driven training gradient. It remains subject to Adam weight decay in the students; the teacher, trained with zero weight decay, retains its initialization. This shift is not leakage, but it means context gains measured on validation may not hold identically on test, and post-peak validation decline is consistent with overfitting under a shifted validation distribution.
+
+\begin{table}[htbp]
+\centering
+\caption{Recency of the most recent input before the target hour, plus the share of all history positions with recency $\ge365$ days. The $<1$-hour bin cannot occur because history hours strictly precede the target hour.}
+\label{tab:s_shift}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Recency measure & Training & Validation & Test \\
+\midrule
+1 hour -- 1 day & 66.3\% & 1.9\% & 0.2\% \\
+1 -- 7 days & 17.9\% & 18.1\% & 4.0\% \\
+7 -- 30 days & 11.1\% & 52.8\% & 11.9\% \\
+30 -- 365 days & 4.6\% & 27.2\% & 71.2\% \\
+$\ge365$ days & 0.0\% & 0.0\% & 12.7\% \\
+\midrule
+Share of history positions with recency $\ge365$ days & 0.0\% & 0.0\% & 13.9\% \\
+Examples / queries & 10,532 & 481 & 954 \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\subsection{Integrated Gradients procedure, results, and diagnostics}
+Integrated Gradients (IG) inspects 100 validation queries per model sampled with seed 661 under a balanced rule: 50 queries with at least one less-popular target and 50 queries with only head targets. Pooled summaries therefore reflect this balanced subsample rather than the raw validation split. We compute score-level attributions for three quantities: (1) the top-recommended movie's score, (2) a selected actual target's score (smallest item ID in the target set, regardless of retrieval), and (3) a selected missed target's score minus a fixed rank-10 candidate's score.
+
+Attributions run on projected added-feature vectors against a zero reference while holding item IDs, positions, and masks fixed. Primary integration uses 64 steps; first-batch sensitivity checks use 128 steps and a training-mean reference. If absolute completeness error exceeds $0.001 + 0.01 \times |\text{explained score difference}|$, the code retries at 256 steps. The recorded convergence summaries report passing flags for 1,133 teacher rows, 1,136 ordinary-student rows, and 1,126 KD rows across seeds, cases, and reference checks; these are diagnostic rows, not unique users. Passing the completeness threshold does not establish robustness to all reference choices. The table below reports the available top-recommendation summary; the two other explanation cases are part of the implemented procedure, without additional numerical summaries here.
+
+Because attribution magnitudes depend on model score scale, reference choice, and the number of aggregated positions, they do not show causal accuracy gains or cross-model importance rankings. Table~\ref{tab:s_ig_top} reports top-recommendation attributions; the teacher excludes content, so those entries are absent rather than measured zeros.
+
+\begin{table}[htbp]
+\centering
+\caption{Top-recommendation IG mean attributions (signed / absolute) on the 100 balanced validation queries. Values reflect each model's own score scale and cannot be compared as importance percentages across models.}
+\label{tab:s_ig_top}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Feature group & Teacher & Ordinary student & Distilled student \\
+\midrule
+\texttt{history\_content} & --- & $+0.43$ / $4.17$ & $+0.31$ / $2.89$ \\
+\texttt{candidate\_content} & --- & $+0.78$ / $1.41$ & $+0.26$ / $0.88$ \\
+\texttt{history\_text} & $-0.04$ / $1.69$ & $-0.00$ / $1.47$ & $+0.08$ / $1.62$ \\
+\texttt{candidate\_text} & $+0.81$ / $1.00$ & $+1.02$ / $1.22$ & $+1.46$ / $1.59$ \\
+\texttt{history\_context} & $+0.41$ / $1.32$ & $+0.45$ / $1.62$ & $+0.49$ / $1.41$ \\
+\texttt{profile} & $+0.34$ / $0.42$ & $+0.97$ / $1.19$ & $+1.12$ / $1.23$ \\
+\texttt{location} & $+0.11$ / $0.14$ & $+0.25$ / $0.31$ & $+0.26$ / $0.28$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Popularity, User Groups, and Representative Cases}
+
+\subsection{Full popularity metrics and recommendation coverage}
+Table~\ref{tab:s_pop_full} retains the complete macro and micro metrics. The ordinary and distilled students retrieve almost identical total numbers of targets (about 645 per seed). Macro Recall can rise when those hits occur for users with smaller target sets, and NDCG additionally rewards higher positions. Group NDCG values are not an additive decomposition of overall NDCG.
+
+\begin{table}[htbp]
+\centering
+\caption{Full test popularity-group metrics, averaged across final seeds. Macro Recall weights eligible users equally; micro Recall weights target occurrences equally. Head and less-popular groups overlap in users and have separate normalizations.}
+\label{tab:s_pop_full}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Model & NDCG@10 & Macro Recall@10 & Micro Recall@10 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Head targets: 776 users, 6,031 target occurrences}} \\
+Popularity & 0.0998 & 0.0896 & 0.0871 \\
+Teacher & 0.1743 & 0.2163 & 0.1038 \\
+Ordinary student & 0.1740 & 0.2152 & 0.1039 \\
+Distilled student & 0.1820 & 0.2269 & 0.1039 \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}l}{\textbf{Less-popular targets: 670 users, 2,382 target occurrences}} \\
+Popularity & 0.0000 & 0.0000 & 0.0000 \\
+Teacher & 0.0048 & 0.0106 & 0.0071 \\
+Ordinary student & 0.0058 & 0.0140 & 0.0080 \\
+Distilled student & 0.0055 & 0.0133 & 0.0077 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Across seeds, the number of distinct recommended movies is 145 for popularity, 190 for the teacher, 288 for the ordinary student, and 185 for KD. Less-popular movies occupy 0.0\%, 4.7\%, 7.2\%, and 6.3\% of their top-10 slots, respectively. Mean top-10 overlap with the matching teacher is $0.5746\pm0.0327$ for the ordinary student and $0.7483\pm0.0073$ for KD (mean $\pm$ sample SD across three seeds). These are descriptive properties of the saved rankings rather than uncertainty intervals over new populations.
+
+\subsection{Popularity-group paired comparisons}
+Table~\ref{tab:s_pop_ci} lists exploratory, unadjusted paired differences by popularity group. KD's observed gain over both the ordinary student and the teacher is concentrated in head targets, while top-10 composition moves toward the teacher's head-heavy lists. These findings are consistent with the popularity amplification that motivates stratified distillation~\cite{chen2023unbiased}, though not tested causally here.
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory, unadjusted paired popularity-group differences on test (seed-averaged, user-resampled 95\% CIs). Group metrics average over eligible users ($n$); pp denotes percentage points.}
+\label{tab:s_pop_ci}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrl@{}}
+\toprule
+Quantity & $n$ & Difference & 95\% CI \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Distilled $-$ ordinary}} \\
+Head NDCG@10 & 776 & $+0.0080$ & $[+0.0016,+0.0145]$ \\
+Head Recall@10 & 776 & $+0.0117$ & $[+0.0012,+0.0229]$ \\
+Less-popular NDCG@10 & 670 & $-0.0003$ & $[-0.0021,+0.0016]$ \\
+Less-popular Recall@10 & 670 & $-0.0007$ & $[-0.0053,+0.0041]$ \\
+Less-popular share of top-10 (pp) & 954 & $-0.85$ & $[-1.22,-0.49]$ \\
+\addlinespace[4pt]
+\multicolumn{4}{@{}l}{\textbf{Distilled $-$ teacher}} \\
+Head NDCG@10 & 776 & $+0.0077$ & $[+0.0024,+0.0131]$ \\
+Head Recall@10 & 776 & $+0.0106$ & $[+0.0028,+0.0190]$ \\
+Less-popular NDCG@10 & 670 & $+0.0007$ & $[-0.0003,+0.0019]$ \\
+Less-popular Recall@10 & 670 & $+0.0026$ & $[-0.0002,+0.0061]$ \\
+Less-popular share of top-10 (pp) & 954 & $+1.62$ & $[+1.31,+1.94]$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\subsection{Per-user outcomes, stability, and representative cases}
+Cases are selected by fixed, code-defined rules. Scenarios A, B, and D require a seed-averaged NDCG@10 gap of at least $0.10$ and the same direction in a majority of seeds; the gap need not exceed $0.10$ in each seed. The median-position and most extreme qualifying users are selected. Failure cases C and C$^*$ use users closest to their group's median log target size and log history length. The code-defined rules make case selection reproducible; the case analysis remains exploratory. User IDs, timestamps, and profile fields are omitted. Scenarios in Table~\ref{tab:s_scenarios} overlap (C$^*$ is a subset of C), so shares do not sum to 100\%.
+
+\begin{table}[htbp]
+\centering
+\caption{Overlapping per-user outcome scenarios on test (954 users; seed-averaged NDCG@10).}
+\label{tab:s_scenarios}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Scenario & Users & Share \\
+\midrule
+A. Distilled beats ordinary by $\ge 0.10$ & 66 & 6.9\% \\
+B. Ordinary beats distilled by $\ge 0.10$ & 32 & 3.4\% \\
+C. Neither student retrieves a target in any seed & 447 & 46.9\% \\
+C$^*$. No neural model retrieves a target in any seed & 432 & 45.3\% \\
+D1. Teacher beats both students by $\ge 0.10$ & 24 & 2.5\% \\
+D2. Ordinary beats teacher by $\ge 0.10$ & 66 & 6.9\% \\
+D3. Distilled beats teacher by $\ge 0.10$ & 46 & 4.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\stitle{Shared failure dominates.} Neither student retrieves any target in any seed for 46.9\% of test users (scenario C), and no neural model succeeds for 45.3\% (scenario C$^*$). Users in scenario C have a much higher mean user-level share of less-popular targets than the overall test set (51\% versus 37\%).
+
+\stitle{Helped and hurt cases mirror each other.} Tables~\ref{tab:s_cases} and~\ref{tab:s_case_metrics} contrast three concrete test queries. In case A-2 (\emph{Almost Famous}, 2000), the distilled list resembles the teacher's recent-release preferences and NDCG improves in two of three seeds ($1.00,1.00,0.50$ vs.\ ordinary $0.39,0.39,0.63$). KD is worse in seed 9, despite its higher mean for this user. In case B-2 (\emph{Annie Hall}, 1977), the ordinary student recommends older classics and retrieves the target in every seed ($1.00, 0.29, 0.63$), while the distilled top-10 list favors 2000 releases, as the teacher does (group B mean teacher NDCG $0.15$ vs.\ ordinary $0.34$). In shared-failure case C$^*$-1, both targets are less-popular 2000 releases. Their displayed-seed ranks are 706--2,037 across the neural models (and 1,151--2,153 for popularity). These cases illustrate observed rankings; teacher transfer is a plausible, untested explanation.
+
+\begin{table}[htbp]
+\centering
+\caption{Displayed-seed target ranks for three representative queries. Each row gives one target; C$^*$-1 contains two. The shown seed is selected by the code to be representative of the user's seed-averaged comparison.}
+\label{tab:s_cases}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.13\linewidth}Xrrrr@{}}
+\toprule
+Case & Target movie & Seed & Teacher & Ordinary & KD \\
+\midrule
+A-2 & \emph{Almost Famous} (2000) & 7 & 2 & 5 & 1 \\
+B-2 & \emph{Annie Hall} (1977) & 9 & 23 & 2 & 13 \\
+C$^*$-1 & \emph{I'm the One That I Want} (2000) & 7 & 1,970 & 1,558 & 2,037 \\
+C$^*$-1 & \emph{Dancer in the Dark} (2000) & 7 & 741 & 706 & 1,013 \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Case-level NDCG@10 across final seeds. The failure query contains two targets; its zero score applies to the complete target set.}
+\label{tab:s_case_metrics}
+\small
+\begin{tabularx}{\linewidth}{@{}Xlrrr@{}}
+\toprule
+Case & Model & Seed 7 & Seed 8 & Seed 9 \\
+\midrule
+A-2: KD helps on average & Ordinary & 0.387 & 0.387 & 0.631 \\
+ & Distilled & 1.000 & 1.000 & 0.500 \\
+\addlinespace[2pt]
+B-2: KD hurts & Ordinary & 1.000 & 0.289 & 0.631 \\
+ & Distilled & 0.000 & 0.000 & 0.000 \\
+\addlinespace[2pt]
+C$^*$-1: shared failure & Ordinary & 0.000 & 0.000 & 0.000 \\
+ & Distilled & 0.000 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\stitle{Per-user seed consistency.} Per-user distilled-minus-ordinary NDCG differences correlate only $0.14$--$0.39$ across seeds. Among the 496 test users with a nonzero KD-minus-ordinary difference in at least one seed, only 101 keep the same nonzero direction across all three seeds (60 gain in all three seeds and 41 lose in all three, compared with roughly 9 and 6 expected if seeds were independent). User-level gains therefore contain a stable component, but consistent direction across retrainings holds for a minority of affected users.
+
+\subsection{Exploratory history-length and target-size cohorts}
+Table~\ref{tab:s_cohorts} summarizes existing subgroup results. The observed NDCG difference is larger for users with longer histories and medium-size target sets. These secondary, unadjusted comparisons describe heterogeneity on this split; they do not establish a subgroup-specific treatment effect or justify retuning the locked models.
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory distilled-minus-ordinary NDCG@10 differences by user cohort. Means are seed-averaged; 95\% intervals resample users and are unadjusted. History length is measured before truncation to 50 items.}
+\label{tab:s_cohorts}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrl@{}}
+\toprule
+Cohort & Users & Difference & 95\% CI \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Full history length}} \\
+Short ($\le$20) & 74 & $-0.0007$ & $[-0.0157,\,+0.0142]$ \\
+Medium (21--100) & 389 & $-0.0019$ & $[-0.0098,\,+0.0054]$ \\
+Long ($>100$) & 491 & $+0.0088$ & $[+0.0024,\,+0.0153]$ \\
+\addlinespace[4pt]
+\multicolumn{4}{@{}l}{\textbf{Target-set size}} \\
+Small (1--3) & 500 & $+0.0038$ & $[-0.0036,\,+0.0110]$ \\
+Medium (4--10) & 230 & $+0.0130$ & $[+0.0058,\,+0.0203]$ \\
+Large ($>10$) & 224 & $-0.0062$ & $[-0.0144,\,+0.0023]$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\section{Efficiency Measurement and Reproducibility}
+
+\subsection{Benchmark protocol and training-time accounting}
+Single-query inference latency was timed on a Tesla T4 GPU in \texttt{float32} using 50 warm-up runs followed by 300 synchronized repetitions of one preloaded query (\texttt{sample\_history[:1]}), including the forward pass, exclusion masking, and top-10 selection. Because the code repeats one preloaded query, p95 latency captures repetition jitter rather than the 95th percentile across different test users. Mean final training-batch times are $52.3$~s for the teacher (26--28 epochs), $62.3$~s for the ordinary student (29--38 epochs), and $79.9$~s for KD (29--44 epochs). These cover each model's own training batches and exclude validation and model selection. KD's time includes teacher forward passes but excludes the separate cost of training the teacher. The $17.6$~s KD--ordinary difference also reflects different epoch counts, so it is not an isolated estimate of teacher-forward overhead. MACs are analytical operation estimates rather than profiler measurements; timing bottlenecks were not profiled.
+
+\subsection{Repository map and environments}
+The repository contains code, executed notebooks, aggregate result tables, and saved audit reports: \url{https://github.com/mingjie-wei/knowledge-distillation-movie-recommendation}. Checkpoints and per-user prediction exports remain in the separate saved run folder.
+This document was checked against repository revision \href{https://github.com/mingjie-wei/knowledge-distillation-movie-recommendation/tree/a68ec5e41802c8c5ddb2f84a277d762ea9b8fd00}{\texttt{a68ec5e41802}}. The historical training-code hash recorded by the tuner is \texttt{cd385b8b435f7dd1}; it identifies the recorded training implementation separately from the current repository revision.
+Model training and T4 latency benchmarks ran in the five-stage Colab GPU workflow, while the recorded independent rescoring used CPU. The audit environment records Python 3.12.11, PyTorch 2.13.0, NumPy 2.2.6, pandas 3.0.2, and Optuna 4.8.0; these versions describe that audit, not the Colab training runtime. Current analysis commands use the modules documented in \path{src/evaluation/final_validation/README.md}. Some historical logs retain the earlier \path{experiments.final_validation} prefix. Seeds identify initialization, dropout, and batch order, but the recorded CUDA attention warning means training is not guaranteed to be bitwise reproducible.
+
+\begin{table}[htbp]
+\centering
+\caption{Repository map for reconstructing reported procedures and inspecting saved evidence. Large checkpoints and private per-user exports are separate run artifacts.}
+\label{tab:s_repo_map}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.57\linewidth}X@{}}
+\toprule
+Location & Contents \\
+\midrule
+\path{notebooks/01_load_transform_data.ipynb} & Data preparation, verification, and feature generation \\
+\path{notebooks/02_teacher_model.ipynb} through \path{04_KD_student_model.ipynb} & Executed screening, search, confirmation, and final-training outputs \\
+\path{notebooks/05_evaluation.ipynb} & Validation/test evaluation and efficiency outputs \\
+\path{outputs/processed/manifest.json} & Locked split counts, cutoffs, and processed-file hashes \\
+\path{reports/final_model_validation/tables/} & Paired differences, cohort/case summaries, and audits \\
+\mbox{\path{reports/final_model_validation/}}\newline\mbox{\path{reproducibility.json}} & Historical environments, artifact hashes, and provenance \\
+\path{src/evaluation/final_validation/README.md} & Current commands for auditing and analyzing saved runs \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\FloatBarrier
+\begingroup\small\raggedright
+\begin{thebibliography}{3}
+\bibitem{akiba2019optuna} Takuya Akiba, Shotaro Sano, Toshihiko Yanase, Takeru Ohta, and Masanori Koyama. Optuna: A next-generation hyperparameter optimization framework. In \emph{ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2019. \url{https://arxiv.org/abs/1907.10902}.
+\bibitem{bergstra2011algorithms} James Bergstra, R\'emi Bardenet, Yoshua Bengio, and Bal\'azs K\'egl. Algorithms for hyper-parameter optimization. In \emph{Advances in Neural Information Processing Systems 24}, 2011.
+\bibitem{chen2023unbiased} Gang Chen, Jiawei Chen, Fuli Feng, Sheng Zhou, and Xiangnan He. Unbiased knowledge distillation for recommendation. In \emph{Proceedings of the Sixteenth ACM International Conference on Web Search and Data Mining (WSDM)}, pages 976--984, 2023. \url{https://arxiv.org/abs/2211.14729}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

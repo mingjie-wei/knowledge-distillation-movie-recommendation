@@ -1,6 +1,25 @@
 # Knowledge Distillation for Movie Recommendation
 
-ECE 661 Team 22. Train and compare a SASRec teacher, an ordinary student, and a distilled student on MovieLens 1M.
+ECE 661 Team 22. We study knowledge distillation for compact movie recommendation by comparing a SASRec teacher, an ordinary student, and a distilled student on MovieLens 1M.
+
+## Motivation and task
+
+Movie recommendation models use a user’s past preferences to suggest movies they may like. Our goal is to build a compact recommender that maintains useful recommendation accuracy while requiring less memory and computation.
+
+We investigate whether **knowledge distillation can improve a small model without increasing its size at inference time**. During training, a larger teacher provides predicted movie preferences alongside the observed ratings. We compare this distilled student with an ordinary student of the same architecture trained only on observed ratings. This comparison tests whether teacher guidance adds value beyond training a small model directly. We also examine whether any gains extend to less-popular movies.
+
+Using MovieLens 1M, each model recommends ten previously unrated movies based on a user’s earlier positive ratings. We evaluate whether those recommendations retrieve the movies the user rates positively during a later target hour. We compare recommendation accuracy, model size, and inference latency.
+
+## Final results
+
+The distilled student combines a compact model with higher average test accuracy than the ordinary student. It uses **154,040 parameters**, approximately **78% fewer than the teacher**. Across seeds 7–9, it achieved mean test NDCG@10 of **0.1295** and Recall@10 of **0.1460**, compared with **0.1258** and **0.1401** for the ordinary student—relative gains of **2.9%** and **4.2%**.
+
+All three neural models outperform the popularity baseline overall. The paired 95% confidence intervals for the KD–ordinary student differences include zero, so the observed gains are not statistically conclusive. Less-popular movie retrieval remains a challenge: distillation does not improve it over the ordinary student.
+
+- [Final report (PDF)](reports/project_report/v3/ECE661_Team22_Report.pdf)
+- [Supplementary material (PDF)](reports/project_report/v3/ECE661_Team22_Supplementary.pdf)
+- [LaTeX source and build instructions](reports/project_report/v3/latex/README.md)
+- [Supporting audits and statistical analysis](reports/final_model_validation/final_validation_report.md)
 
 ## Run the notebooks
 
@@ -16,12 +35,6 @@ Use validation results to select settings. Run the final test evaluation once af
 
 After Colab, share the executed notebooks, selected settings, epoch logs, and evaluation outputs for review. Keep the checkpoints on Drive.
 
-## Prediction task
-
-Split ratings by global time into training, validation, and test windows, aligned to UTC hours. Ratings of 4 or 5 are positive. Each example predicts the movies a user will rate positively during a target hour, using their earlier positive ratings. Ranking excludes every movie rated before that hour.
-
-The training catalog contains movies with at least one positive training rating. Training examples start after each user’s first positive hour. Validation and test each use the first eligible hour per user: the user needs at least five positive training ratings and an unseen positive target in the catalog. Head movies are the top 20% of catalog items by training positive count.
-
 ## Code and settings
 
 | Location | Purpose |
@@ -33,9 +46,9 @@ The training catalog contains movies with at least one positive training rating.
 | [`src/evaluation/final_validation/`](src/evaluation/final_validation/README.md) | Audit final artifacts and analyze the locked test results |
 | `configs/` | Set architectures, search budgets, hyperparameters, and seeds |
 | `tests/` | Check the implementation with synthetic examples |
-| `reports/` | Existing team reports and results |
+| `reports/` | Project reports and supporting results |
 
-The teacher and ordinary student select their feature groups independently. The distilled student uses the ordinary student’s selected architecture, features, and optimizer settings. Its loss is:
+We select feature groups independently for the teacher and ordinary student using validation results. The distilled student uses the ordinary student’s selected architecture, features, and optimizer settings. Its loss is:
 
 `alpha * hard_loss + (1-alpha) * temperature² * KL(teacher || student)`
 
@@ -58,12 +71,4 @@ Local runs save to `outputs/`; Colab runs save to the configured Drive folder. K
 
 Evaluation saves per-seed metrics, mean and standard-deviation tables, training costs, and basic figures. Add `--analysis` for per-user statistics and case studies. Enable Integrated Gradients in notebook 05.
 
-Download the official [MovieLens 1M release](https://grouplens.org/datasets/movielens/1m/). Raw data and generated checkpoints are excluded from Git. Existing team reports remain in `reports/`; our earlier exploratory files are stored locally outside the repository.
-
-## Final results and reports
-
-The [version-2 report and supplement](reports/project_report/v2/) incorporate the [final-model validation](reports/final_model_validation/final_validation_report.md), including paired test statistics and feature audits. [Version 1](reports/project_report/v1/) remains available for reference.
-
-Across seeds 7–9, KD has 2.9% higher mean test NDCG@10 and 4.2% higher Recall@10 than the ordinary student. The paired 95% test intervals include zero for both differences, so these are observed mean gains rather than established improvements. All neural models exceed the popularity baseline; less-popular retrieval remains weak. See the [statistical analysis](reports/final_model_validation/statistical_analysis.md) for the uncertainty estimates.
-
-The final-analysis commands read a local copy of the saved Drive artifacts and write new outputs under `outputs/final_validation/`. The repository includes the team's published reports and aggregate tables; checkpoints and per-user prediction exports remain in the run folder.
+Download the official [MovieLens 1M release](https://grouplens.org/datasets/movielens/1m/). Raw data and generated checkpoints are excluded from Git. Project reports and supporting results are available in `reports/`.
